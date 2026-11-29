@@ -422,11 +422,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact"):
 		if not focus.is_empty() and player.busy <= 0.0:
 			focus["cb"].call()
+		elif Game.is_tv:
+			screens.open_pause()
 	elif event.is_action_pressed("mount"):
-		if player.riding():
-			dismount_here()
-		else:
-			mount_parked()
+		toggle_mount()
 	elif event.is_action_pressed("lock"):
 		toggle_lock()
 	elif event.is_action_pressed("bell"):
@@ -442,8 +441,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_capture_mouse()
 
 
+func toggle_mount() -> void:
+	if player.riding():
+		dismount_here()
+	else:
+		mount_parked()
+
+
 func _capture_mouse() -> void:
-	if Game.is_touch() or Game.flag("autotest") or Game.flag("tour") or Game.flag("trailer") or Game.flag("soak"):
+	if Game.is_tv or Game.is_touch() or Game.flag("autotest") or Game.flag("tour") or Game.flag("trailer") or Game.flag("soak"):
 		return
 	if ui_free():
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -473,7 +479,7 @@ func open_phone() -> void:
 
 func toast(text: String, secs = 2.5) -> void:
 	if hud:
-		hud.toast(text, secs)
+		hud.toast(Game.control_hint(text), secs)
 
 
 func banner(title: String, text: String) -> void:
@@ -531,7 +537,7 @@ func _door(door: Dictionary) -> void:
 	if not pin.is_empty() and pin["id"] == door["id"]:
 		Sfx.play("intercom")
 		dialog("Домофон", "— Алло? Какой ещё заказ? Мы ничего не заказывали! (Похоже, метка в приложении стоит не там.)", [
-			["Позвонить клиенту (C)", func(): call_customer()],
+			["Позвонить клиенту" if Game.is_tv else "Позвонить клиенту (C)", func(): call_customer()],
 			["Ой, извините", func(): pass],
 		])
 		return

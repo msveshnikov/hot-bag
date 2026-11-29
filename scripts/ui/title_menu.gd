@@ -133,7 +133,7 @@ func _build_buttons() -> void:
 	_button("Новая игра", "" if has else "первая смена в Старом городе", "new",
 		Color("fbf3e2") if has else UiKit.SUN, _new_game)
 	_button("Настройки", "", "gear", Color("fbf3e2"), _settings)
-	if not OS.has_feature("web") and not OS.has_feature("mobile"):
+	if Game.is_tv or (not OS.has_feature("web") and not OS.has_feature("mobile")):
 		_button("Выход", "", "exit", Color("e8dcc4"), func(): get_tree().quit())
 	for i in buttons.size():
 		var b = buttons[i]
@@ -232,7 +232,7 @@ func _layout() -> void:
 		b.set_meta("y", y)
 		b.pivot_offset = Vector2(0, b.size.y * 0.5)
 		y += b.size.y + 16
-	pill.position = size - pill.get_combined_minimum_size() - Vector2(28, 24)
+	pill.position = size - pill.get_combined_minimum_size() - (Vector2(80, 45) if Game.is_tv else Vector2(28, 24))
 	_place(0.0)
 
 
@@ -256,6 +256,25 @@ func _place(_d: float) -> void:
 		b.position = Vector2(80.0 + o.x - (1.0 - k) * 120.0, b.get_meta("y", 400.0))
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not Game.is_tv or not event.is_action_pressed("tv_back"):
+		return
+	get_viewport().set_input_as_handled()
+	if is_instance_valid(modal):
+		_close_modal()
+	else:
+		get_tree().quit()
+
+
+func _close_modal() -> void:
+	modal.hide()
+	modal.queue_free()
+	modal = null
+	for button in buttons:
+		button.focus_mode = Control.FOCUS_ALL
+	buttons[0].grab_focus()
+
+
 func _new_game() -> void:
 	if not has_save:
 		started.emit()
@@ -273,7 +292,7 @@ func _new_game() -> void:
 		m.queue_free()
 		started.emit(), 260, UiKit.CORAL)
 	row.add_child(yes)
-	var no = UiKit.button("Отмена", func(): m.queue_free(); buttons[0].grab_focus(), 220, Color("e8dcc4"))
+	var no = UiKit.button("Отмена", _close_modal, 220, Color("e8dcc4"))
 	row.add_child(no)
 	v.add_child(row)
 	no.grab_focus.call_deferred()
@@ -290,6 +309,9 @@ func _modal() -> Control:
 	m.set_meta("box", v)
 	add_child(m)
 	modal = m
+	if Game.is_tv:
+		for button in buttons:
+			button.focus_mode = Control.FOCUS_NONE
 	p.pivot_offset = Vector2(320, 150)
 	p.scale = Vector2(0.85, 0.85)
 	create_tween().tween_property(p, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -298,7 +320,7 @@ func _modal() -> Control:
 
 func _settings() -> void:
 	var m = _modal()
-	var first = SettingsPanel.fill(m.get_meta("box"), Callable(), func(): m.queue_free(); buttons[0].grab_focus())
+	var first = SettingsPanel.fill(m.get_meta("box"), Callable(), _close_modal)
 	first.grab_focus.call_deferred()
 
 

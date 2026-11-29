@@ -41,6 +41,27 @@ static func box(bg: Color, border = INK, bw = 4, radius = 22, pad = 14) -> Style
 	return s
 
 
+static func tv_focus_style(radius = 18) -> StyleBoxFlat:
+	var style = box(Color.TRANSPARENT, WHITE, 5, radius, 0)
+	style.set_expand_margin_all(4)
+	style.draw_center = false
+	style.shadow_size = 0
+	return style
+
+
+static func focus_first(root: Control) -> void:
+	if not is_instance_valid(root) or not root.is_visible_in_tree() or root.is_queued_for_deletion():
+		return
+	for scroll in root.find_children("*", "ScrollContainer", true, false):
+		scroll.follow_focus = true
+	for child in root.find_children("*", "Control", true, false):
+		if child is BaseButton and child.disabled:
+			continue
+		if child.focus_mode == Control.FOCUS_ALL and child.is_visible_in_tree():
+			child.grab_focus()
+			return
+
+
 static func theme() -> Theme:
 	if _theme:
 		return _theme
@@ -63,7 +84,8 @@ static func theme() -> Theme:
 	t.set_stylebox("disabled", "Button", d)
 	var f = box(Color(0, 0, 0, 0), WHITE, 3, 22, 8)
 	f.shadow_size = 0
-	t.set_stylebox("focus", "Button", f)
+	t.set_stylebox("focus", "Button", tv_focus_style() if Game.is_tv else f)
+
 	t.set_color("font_color", "Button", INK)
 	t.set_color("font_hover_color", "Button", INK)
 	t.set_color("font_pressed_color", "Button", INK)
@@ -96,7 +118,7 @@ static func theme() -> Theme:
 		t.set_stylebox(st, "CheckBox", cbe)
 	var cbf = box(Color(0, 0, 0, 0), TURQ, 3, 12, 6)
 	cbf.shadow_size = 0
-	t.set_stylebox("focus", "CheckBox", cbf)
+	t.set_stylebox("focus", "CheckBox", tv_focus_style(12) if Game.is_tv else cbf)
 	t.set_icon("checked", "CheckBox", _icon_check(true))
 	t.set_icon("unchecked", "CheckBox", _icon_check(false))
 	t.set_constant("h_separation", "CheckBox", 14)
@@ -156,13 +178,14 @@ static func _icon_check(on: bool) -> ImageTexture:
 
 static func _icon_knob(hi: bool) -> ImageTexture:
 	var n = 34
+	var fill = (TURQ if Game.is_tv else SUN.lightened(0.2)) if hi else SUN
 	var img = Image.create(n, n, false, Image.FORMAT_RGBA8)
 	for y in n:
 		for x in n:
 			var d = Vector2(x + 0.5 - 17, y + 0.5 - 17).length() - 15.0
 			var c = Color(0, 0, 0, 0)
 			if d < 0.5:
-				c = INK if d > -3.5 else (SUN.lightened(0.2) if hi else SUN)
+				c = INK if d > -3.5 else fill
 				c.a = clampf(0.5 - d, 0.0, 1.0)
 			img.set_pixel(x, y, c)
 	return ImageTexture.create_from_image(img)

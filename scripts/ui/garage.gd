@@ -165,7 +165,7 @@ func _tile(id: String) -> Button:
 	b.add_theme_stylebox_override("normal", st)
 	b.add_theme_stylebox_override("hover", UiKit.box(col.lightened(0.12), UiKit.SUN, 6, 26, 6))
 	b.add_theme_stylebox_override("pressed", UiKit.box(col.darkened(0.1), UiKit.SUN, 7, 26, 6))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("focus", UiKit.tv_focus_style(26) if Game.is_tv else StyleBoxEmpty.new())
 	b.pressed.connect(func(): Sfx.play("ui"); _select(id))
 	var v = VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE

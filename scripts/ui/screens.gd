@@ -15,13 +15,37 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not Game.is_tv or not world.started or not event.is_action_pressed("tv_back"):
+		return
+	get_viewport().set_input_as_handled()
+	match top_name():
+		"":
+			open_pause()
+		"pause":
+			_save_and_return_to_title()
+		_:
+			close_top()
+
+
+func _save_and_return_to_title() -> void:
+	Game.save_game()
+	get_tree().paused = false
+	world.to_menu()
+
+
 func top_name() -> String:
 	return "" if stack.is_empty() else stack[stack.size() - 1]["name"]
 
 
 func push(name: String, node: Control, pause = false) -> void:
+	if Game.is_tv and not stack.is_empty():
+		stack.back()["focus"] = get_viewport().gui_get_focus_owner()
+		stack.back()["node"].hide()
 	add_child(node)
 	stack.append({"name": name, "node": node, "pause": pause})
+	if Game.is_tv:
+		UiKit.focus_first.call_deferred(node)
 	world.release_mouse()
 	if pause:
 		get_tree().paused = true
@@ -33,6 +57,8 @@ func close_top() -> void:
 	if stack.is_empty():
 		return
 	var s: Dictionary = stack.pop_back()
+	if Game.is_tv:
+		s["node"].hide()
 	s["node"].queue_free()
 	if s["pause"]:
 		var still = false
@@ -41,6 +67,14 @@ func close_top() -> void:
 		get_tree().paused = still
 	if stack.is_empty():
 		world._capture_mouse()
+	elif Game.is_tv:
+		var previous: Dictionary = stack.back()
+		previous["node"].show()
+		var focus = previous.get("focus")
+		if is_instance_valid(focus) and focus.is_visible_in_tree():
+			focus.grab_focus()
+		else:
+			UiKit.focus_first.call_deferred(previous["node"])
 
 
 func close_all() -> void:
@@ -49,6 +83,9 @@ func close_all() -> void:
 
 
 func close_named(name: String) -> void:
+	if Game.is_tv and top_name() == name:
+		close_top()
+		return
 	for i in range(stack.size() - 1, -1, -1):
 		if stack[i]["name"] == name:
 			stack[i]["node"].queue_free()
@@ -77,7 +114,7 @@ func open_dialog(who: String, text: String, options: Array) -> void:
 	var v: VBoxContainer = m[1]
 	var head = UiKit.label(who, 30, UiKit.TURQ_D)
 	v.add_child(head)
-	var t = UiKit.label(text, 25, UiKit.INK, true)
+	var t = UiKit.label(Game.control_hint(text), 25, UiKit.INK, true)
 	t.custom_minimum_size = Vector2(760, 0)
 	v.add_child(t)
 	var first: Button
@@ -98,6 +135,8 @@ func open_dialog(who: String, text: String, options: Array) -> void:
 func open_phone(tab = "") -> void:
 	# a refresh (new offer, «Скрыть») keeps the list where the player scrolled it; another tab starts at the top
 	var keep_scroll = 0
+	var previous_focus = get_viewport().gui_get_focus_owner() as Button
+	var focus_text = previous_focus.text if is_instance_valid(previous_focus) and top_name() == "phone" else ""
 	if (tab == "" or tab == _phone_tab) and is_instance_valid(phone_body) and top_name() == "phone":
 		keep_scroll = phone_body.scroll_vertical
 	if tab != "":
@@ -107,8 +146,8 @@ func open_phone(tab = "") -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var phone = PanelContainer.new()
 	phone.add_theme_stylebox_override("panel", UiKit.box(Color("2f2a33"), UiKit.INK, 6, 46, 18))
-	phone.custom_minimum_size = Vector2(560, 830)
-	UiKit.place(phone, Control.PRESET_CENTER_RIGHT, Vector2(-600, -415))
+	phone.custom_minimum_size = Vector2(560, 800 if Game.is_tv else 830)
+	UiKit.place(phone, Control.PRESET_CENTER_RIGHT, Vector2(-640, -400) if Game.is_tv else Vector2(-600, -415))
 	root.add_child(phone)
 	var screen = PanelContainer.new()
 	screen.add_theme_stylebox_override("panel", UiKit.box(UiKit.CREAM, Color("2f2a33"), 0, 32, 14))
@@ -132,7 +171,7 @@ func open_phone(tab = "") -> void:
 		tabs.add_child(b)
 	v.add_child(tabs)
 	var body = ScrollContainer.new()
-	body.custom_minimum_size = Vector2(520, 600)
+	body.custom_minimum_size = Vector2(520, 565 if Game.is_tv else 600)
 	body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.follow_focus = true     # keyboard / gamepad focus on a lower card scrolls it into view
 	v.add_child(body)
@@ -149,10 +188,15 @@ func open_phone(tab = "") -> void:
 			_phone_map(list)
 		"profile":
 			_phone_profile(list)
-	var close = UiKit.button("Закрыть (Tab)", func(): close_named("phone"), 520, Color("e8dcc4"))
+	var close = UiKit.button("Закрыть" if Game.is_tv else "Закрыть (Tab)", func(): close_named("phone"), 520, Color("e8dcc4"))
 	v.add_child(close)
 	push("phone", root)
-	if keep_scroll > 0:
+	if Game.is_tv and focus_text != "":
+		for button in root.find_children("*", "Button", true, false):
+			if button.text == focus_text and not button.disabled:
+				button.grab_focus.call_deferred()
+				break
+	elif keep_scroll > 0:
 		(func(): if is_instance_valid(body): body.scroll_vertical = keep_scroll).call_deferred()
 	if not world.orders.changed.is_connected(_phone_refresh):
 		world.orders.changed.connect(_phone_refresh)
@@ -280,7 +324,7 @@ func _phone_profile(list: VBoxContainer) -> void:
 	for q in ks:
 		list.add_child(UiKit.label("• %s — %s" % Game.KEEPSAKES[q], 17, UiKit.INK, true))
 	list.add_child(UiKit.label("Сумка: перекус %d · энергетик %d · павербанк %d · ремкомплект %d" % [Game.item_count("snack"), Game.item_count("energy_drink"), Game.item_count("powerbank"), Game.item_count("repair_kit")], 18, UiKit.INK, true))
-	list.add_child(UiKit.button("Использовать предмет (X)", func(): close_named("phone"); quick_item(), 480))
+	list.add_child(UiKit.button("Использовать предмет" if Game.is_tv else "Использовать предмет (X)", func(): close_named("phone"); quick_item(), 480))
 
 
 class PhoneMap:
@@ -390,7 +434,7 @@ func open_door(o: Dictionary, door: Dictionary) -> void:
 		Sfx.play("intercom")
 		world.player._play("ring_intercom", true)
 		if od["flags"].get("intercom") and not od["flags"].get("intercom_fixed"):
-			info.text = "Домофон молчит — сломан. Позвони клиенту (C), он откроет."
+			info.text = Game.control_hint("Домофон молчит — сломан. Позвони клиенту (C), он откроет.")
 			return
 		if od["flags"].get("no_answer") and not od["flags"].get("answered"):
 			info.text = "Никто не отвечает... Позвони клиенту или подожди."
@@ -493,7 +537,7 @@ func open_stairs(o: Dictionary) -> void:
 	var title = UiKit.title("%s: этаж 1 из %d" % [stair_word, int(o["floor"])], 32)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(title)
-	var hint = UiKit.label("Держи E / пробел (или кнопку «Вверх!»), чтобы подниматься. Силы тратятся!", 21, UiKit.INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var hint = UiKit.label("Держи OK, чтобы подниматься. Силы тратятся!" if Game.is_tv else "Держи E / пробел (или кнопку «Вверх!»), чтобы подниматься. Силы тратятся!", 21, UiKit.INK, true, HORIZONTAL_ALIGNMENT_CENTER)
 	top.add_child(hint)
 	var st_row = UiKit.hbox(10)
 	st_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -937,23 +981,45 @@ func open_blocked() -> void:
 func open_pause() -> void:
 	var m = _modal(Vector2(520, 0), UiKit.CREAM, 0.55)
 	var v: VBoxContainer = m[1]
+	if Game.is_tv:
+		v.add_theme_constant_override("separation", 8)
 	v.add_child(UiKit.title("Пауза", 44))
 	v.add_child(UiKit.label(world.story.chapter_title(), 22, UiKit.TURQ_D, false, HORIZONTAL_ALIGNMENT_CENTER))
 	var b = UiKit.button("Продолжить", func(): close_named("pause"), 460)
 	v.add_child(b)
+	if Game.is_tv:
+		v.add_child(UiKit.button("Телефон «Хоп!»", func():
+			close_top()
+			world.open_phone(), 460, UiKit.TURQ))
+		v.add_child(UiKit.button("Слезть" if world.player.riding() else "Сесть на транспорт", func():
+			close_top()
+			world.toggle_mount(), 460))
+		if world.player.riding():
+			v.add_child(UiKit.button("Звонок / гудок", func():
+				close_top()
+				Sfx.play("bell" if world.player.mode == Player.Mode.BIKE else "horn", 0.7), 460))
+		if Game.upgrade_level("lock") > 0:
+			v.add_child(UiKit.button("Замок", func():
+				close_top()
+				world.toggle_lock(), 460))
+		v.add_child(UiKit.button("Позвонить клиенту", func():
+			close_top()
+			world.call_customer(), 460))
+		v.add_child(UiKit.button("Предмет из сумки", func():
+			close_top()
+			quick_item(), 460))
 	v.add_child(UiKit.button("Настройки", func(): open_settings(), 460, UiKit.TURQ))
 	v.add_child(UiKit.button("Управление", func(): open_controls(), 460, Color("e8dcc4")))
-	v.add_child(UiKit.button("Сохранить и выйти в меню", func():
-		Game.save_game()
-		get_tree().paused = false
-		world.to_menu(), 460, UiKit.CORAL))
+	v.add_child(UiKit.button("Сохранить и выйти в меню", _save_and_return_to_title, 460, UiKit.CORAL))
 	push("pause", m[0], true)
 	b.grab_focus.call_deferred()
 
 
 func open_controls() -> void:
 	var t = "Движение — WASD / стик · Ускорение — Shift · Тормоз — пробел\nДействие — E · Сесть/слезть — F · Телефон «Хоп!» — Tab\nПозвонить клиенту — C · Замок — L · Звонок/гудок — R\nПредмет из сумки — X · Камера — мышь, V — сброс · Пауза — Esc"
-	if Game.is_touch():
+	if Game.is_tv:
+		t = "Крестовина — движение и выбор в меню. Вниз на транспорте — тормоз и задний ход.\nOK — действие рядом с объектом. Без объекта OK открывает меню смены.\n«Назад» открывает меню смены или возвращает на предыдущий экран.\nТелефон, звонок клиенту и предметы доступны из меню смены."
+	elif Game.is_touch():
 		t = "Левый стик — движение (дальше от центра — быстрее).\nСвайп справа — камера. Кнопки: действие, сесть/слезть, тормоз, телефон, звонок, предмет."
 	open_dialog("Управление", t, [["Понятно", func(): pass]])
 

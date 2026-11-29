@@ -1,7 +1,7 @@
 extends Node
 ## Global state: progress, settings, catalogue, save/load, input map. Autoload "Game".
 
-const VERSION = "0.4.7"
+const VERSION = "0.4.8"
 const SAVE_PATH = "user://save.json"
 const SETTINGS_PATH = "user://settings.json"
 const DISTRICTS = {
@@ -38,6 +38,7 @@ const C_MINT = Color("8fd3b0")
 const C_SKY = Color("7ec3e8")
 
 var args: PackedStringArray
+var is_tv := false
 var go_play = false     # skip the title menu (next day / continue)
 var booted = false      # the world was started once in this run (travel / next day reuse the state)
 var flags = {}          # parsed debug flags after "--"
@@ -128,6 +129,9 @@ func _ready() -> void:
 		args = PackedStringArray(FileAccess.get_file_as_string("user://cmdline.txt").strip_edges().split(" ", false))
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://cmdline.txt"))
 	_parse_flags()
+	is_tv = flag("tv") or _has_tv_ui()
+	if is_tv:
+		get_tree().quit_on_go_back = false
 	_build_input_map()
 	load_settings()
 	if not bool(settings.get("quality_set", false)):
@@ -327,7 +331,25 @@ func _apply_window() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if settings["fullscreen"] else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
+func _has_tv_ui() -> bool:
+	if not Engine.has_singleton("AndroidRuntime"):
+		return false
+	var runtime = Engine.get_singleton("AndroidRuntime")
+	var context = runtime.getApplicationContext()
+	var ui_mode = context.getSystemService("uimode")
+	return ui_mode != null and ui_mode.getCurrentModeType() == 4 # UI_MODE_TYPE_TELEVISION
+
+
+func control_hint(text: String) -> String:
+	if not is_tv:
+		return text
+	return (text.replace(" (Tab)", " (через меню смены)").replace(" (C)", " (в меню смены)")
+		.replace(" (X)", " (предметы в меню смены)").replace(" (F)", " (через меню смены)").replace(" (E)", " (OK)"))
+
+
 func is_touch() -> bool:
+	if is_tv:
+		return false
 	if flag("touch"):
 		return true
 	if settings["touch"] == "on":
@@ -481,6 +503,23 @@ func _build_input_map() -> void:
 		"brake": [JOY_BUTTON_B], "sprint": [JOY_BUTTON_RIGHT_SHOULDER], "bell": [JOY_BUTTON_LEFT_SHOULDER],
 		"call": [JOY_BUTTON_X], "lock": [JOY_BUTTON_DPAD_DOWN], "use_item": [JOY_BUTTON_DPAD_UP],
 	}
+	if is_tv:
+		keys["interact"].append_array([KEY_ENTER, KEY_KP_ENTER])
+		keys["tv_back"] = [KEY_ESCAPE]
+		var back = InputEventKey.new()
+		back.keycode = KEY_BACK
+		InputMap.add_action("tv_back")
+		InputMap.action_add_event("tv_back", back)
+		keys["pause"].erase(KEY_ESCAPE)
+		pads["tv_back"] = [JOY_BUTTON_B]
+		pads["move_forward"] = [JOY_BUTTON_DPAD_UP]
+		pads["move_back"] = [JOY_BUTTON_DPAD_DOWN]
+		pads["move_left"] = [JOY_BUTTON_DPAD_LEFT]
+		pads["move_right"] = [JOY_BUTTON_DPAD_RIGHT]
+		pads["lock"] = [JOY_BUTTON_LEFT_STICK]
+		pads["use_item"] = [JOY_BUTTON_RIGHT_STICK]
+		pads["brake"] = [JOY_BUTTON_RIGHT_SHOULDER]
+		pads["sprint"] = []
 	for a in keys.keys():
 		if not InputMap.has_action(a):
 			InputMap.add_action(a, 0.2)

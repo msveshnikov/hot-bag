@@ -11,7 +11,10 @@ static func fill(v: VBoxContainer, apply: Callable, done: Callable) -> Control:
 	t.add_theme_font_override("font", UiKit.font(800))
 	v.add_child(t)
 	var first: Control
-	for k in [["music", "Музыка", 0.0, 1.0], ["sfx", "Звуки", 0.0, 1.0], ["mouse_sens", "Чувствительность мыши", 0.02, 0.8]]:
+	var sliders = [["music", "Музыка", 0.0, 1.0], ["sfx", "Звуки", 0.0, 1.0]]
+	if not Game.is_tv:
+		sliders.append(["mouse_sens", "Чувствительность мыши", 0.02, 0.8])
+	for k in sliders:
 		var key: String = k[0]
 		var row = UiKit.hbox(10)
 		var l = UiKit.label(k[1], 24)
@@ -49,8 +52,9 @@ static func fill(v: VBoxContainer, apply: Callable, done: Callable) -> Control:
 			Game.settings["quality_set"] = true
 			if apply.is_valid():
 				apply.call()))
-	v.add_child(_choice("Сенсорное управление", [["auto", "Авто"], ["on", "Вкл"], ["off", "Выкл"]],
-		Game.settings["touch"], func(o): Game.settings["touch"] = o))
+	if not Game.is_tv:
+		v.add_child(_choice("Сенсорное управление", [["auto", "Авто"], ["on", "Вкл"], ["off", "Выкл"]],
+			Game.settings["touch"], func(o): Game.settings["touch"] = o))
 	v.add_child(UiKit.button("Готово", func(): Game.save_settings(); done.call(), 660))
 	return first
 

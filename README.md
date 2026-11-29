@@ -64,8 +64,10 @@ build/                                    сборки (.gdignore, не в git)
 **▶ Играть в браузере (ПК и телефон): https://maxims.top/hotbag/** · **Android APK: https://maxims.top/hotbag/HotBag.apk**
 
 **Google Play: https://play.google.com/store/apps/details?id=com.maxsoft.hotbag** (отправлено на проверку 17.11.2026).
-Сборка для Play: `godot --headless --path . --export-release "Android Play" build/play/HotBag.aab` (подпись — ключ загрузки
-вне репозитория, см. [store/listing_ru.md](store/listing_ru.md)); тексты страницы — там же, графика — `python tools/play_store.py`.
+Сборка для Play: установи Gradle-шаблон Android в Godot, затем выполни `./tools/prepare_android_tv.ps1` из
+PowerShell. Эта команда добавляет TV-лаунчер и баннер в шаблон для APK и AAB. Экспорт для Google Play:
+`godot --headless --path . --export-release "Android Play" build/play/HotBag.aab`.
+Подпись — ключ загрузки вне репозитория, см. [store/listing_ru.md](store/listing_ru.md).
 
 **itch.io: https://extender777.itch.io/hot-bag** (веб, Windows, Android). Обновление: `butler push build/web extender777/hot-bag:html5`, `butler push build/windows extender777/hot-bag:windows`, `butler push <папка с apk> extender777/hot-bag:android` (+ `--userversion X.Y.Z`); butler лежит в `~/bin`.
 
@@ -85,6 +87,10 @@ build/                                    сборки (.gdignore, не в git)
 | Предмет из сумки | X / D-pad вверх | «Сумка» |
 | Камера | мышь, V — сброс / правый стик | свайп справа |
 | Пауза | Esc / Start | «Меню» |
+
+**Android TV.** Крестовина перемещает курьера и выбирает кнопки. На транспорте ↓ тормозит и включает задний ход.
+OK выполняет действие рядом с объектом или открывает меню смены. В меню смены доступны «Хоп!», транспорт,
+звонок клиенту и предметы из сумки. Кнопка «Назад» возвращает по меню до домашнего экрана телевизора.
 
 ## Rebuild
 

@@ -127,6 +127,17 @@ func _ready() -> void:
 	banner_p.visible = false
 	banner_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(banner_p)
+	if Game.is_tv:
+		tl.position = Vector2(80, 45)
+		UiKit.place(tc, Control.PRESET_CENTER_TOP, Vector2(-420, 45))
+		UiKit.place(minimap, Control.PRESET_TOP_RIGHT, Vector2(-312, 45))
+		UiKit.place(bl, Control.PRESET_BOTTOM_LEFT, Vector2(80, -45))
+		UiKit.place(food_box, Control.PRESET_BOTTOM_RIGHT, Vector2(-390, -45))
+		var controls = UiKit.hud_label("Назад — меню смены", 23)
+		controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		controls.custom_minimum_size = Vector2(440, 35)
+		UiKit.place(controls, Control.PRESET_CENTER_BOTTOM, Vector2(-220, -80))
+		add_child(controls)
 	if Game.is_touch():
 		UiKit.place(bl, Control.PRESET_TOP_LEFT, Vector2(18, 130))
 		UiKit.place(food_box, Control.PRESET_TOP_LEFT, Vector2(18, 380))
@@ -175,7 +186,10 @@ func _process(delta: float) -> void:
 	if not f.is_empty() and world.ui_free():
 		prompt.visible = true
 		var key = "E" if f.get("kind", "") != "vehicle" else "F"
-		prompt_l.text = ("Нажми " + key + " — " if not Game.is_touch() else "") + String(f["text"])
+		if Game.is_tv:
+			prompt_l.text = "OK — " + String(f["text"]).replace(" (F)", "").split("  ·  L")[0]
+		else:
+			prompt_l.text = ("Нажми " + key + " — " if not Game.is_touch() else "") + String(f["text"])
 	else:
 		prompt.visible = false
 	banner_time -= delta
