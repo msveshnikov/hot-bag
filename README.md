@@ -125,7 +125,11 @@ godot --path . -- --play [--newgame]       # сразу в игру
 godot --headless --path . --export-release "Windows Desktop" build/windows/HotBag.exe
 godot --headless --path . --export-release "Web" build/web/index.html
 godot --headless --path . --export-debug "Android" build/android/HotBag.apk
-scp build/web/* build/android/HotBag.apk ubuntu@severance.lol:/var/www/severance/6/
+scp build/web/* build/android/HotBag.apk ubuntu@severance.lol:/var/www/maxims/hotbag/
+# GitHub-релиз: HotBag.exe ОБЯЗАТЕЛЬНО отдельным файлом (кроме zip-ов) — кнопка «Windows .exe»
+# на maxims.top ведёт на releases/latest/download/HotBag.exe и без него даёт 404
+gh release create vX.Y.Z build/windows/HotBag.exe build/android/HotBag.apk --title "..." --notes "..."
+gh release upload vX.Y.Z build/windows/HotBag.exe --clobber   # если релиз уже создан без exe
 ```
 
 ## Вылеты и утечки
