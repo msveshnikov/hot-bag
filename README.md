@@ -69,7 +69,7 @@ PowerShell. Эта команда добавляет TV-лаунчер и бан
 `godot --headless --path . --export-release "Android Play" build/play/HotBag.aab`.
 Подпись — ключ загрузки вне репозитория, см. [store/listing_ru.md](store/listing_ru.md).
 
-**itch.io: https://extender777.itch.io/hot-bag** (веб, Windows, Android). Обновление: `butler push build/web extender777/hot-bag:html5`, `butler push build/windows extender777/hot-bag:windows`, `butler push <папка с apk> extender777/hot-bag:android` (+ `--userversion X.Y.Z`); butler лежит в `~/bin`.
+**itch.io: https://extender777.itch.io/hot-bag** (веб, Windows, Android). Обновление: `butler push build/web extender777/hot-bag:html5`, `butler push build/windows extender777/hot-bag:windows`, `butler push <папка с apk> extender777/hot-bag:android` (+ `--userversion X.Y.Z`); butler лежит в `~/.local/butler`.
 
 ## Управление
 
