@@ -546,7 +546,7 @@ func _build_lift() -> void:
 			_box(Vector3(0.02, 0.05, 0.05), Vector3(0.875, 1.43 - r * 0.09, -0.69 + q * 0.07), _flat("ffb35a" if lit else "9a9a9a", lit), c)
 	_box(Vector3(0.9, 0.03, 0.4), Vector3(0, 2.34, 0), _flat("fff5d8", true), c)
 	_box(Vector3(0.72, 0.16, 0.01), Vector3(-0.45, 2.0, -0.895), _flat("e9e4d8"), c)
-	_label("400 кг · 5 чел.", Vector3(-0.45, 2.0, -0.885), 26, Color("2f2a33"), c)
+	_label(Game.loc("400 кг · 5 чел."), Vector3(-0.45, 2.0, -0.885), 26, Color("2f2a33"), c)
 	# the shaft around the cabin, cut open like a doll's house
 	var sec = _section_mat(false)
 	_box(Vector3(6.0, 12.0, 0.6), Vector3(-0.98 - 3.0, 1.2, 0.68), sec, c)

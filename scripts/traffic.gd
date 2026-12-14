@@ -200,7 +200,7 @@ func _physics_process(delta: float) -> void:
 				Sfx.play("horn", 0.4)
 		if fwd_d > -1.0 and fwd_d < 2.6 and lat < 1.1 and c["v"] > 3.0 and world.player.fallen <= 0.0:
 			world.player.fall(2.0)
-			world.banner("Бум!", "Машина задела курьера. Переходи дорогу по зебре на зелёный!")
+			world.banner(Game.loc("Бум!"), Game.loc("Машина задела курьера. Переходи дорогу по зебре на зелёный!"))
 		var acc = 6.0 if target_v < c["v"] else 2.5
 		c["v"] = move_toward(c["v"], target_v, acc * delta)
 		c["s"] = fposmod(c["s"] + c["v"] * delta, path["len"])
@@ -272,7 +272,7 @@ func _tram(delta: float) -> void:
 			Sfx.play("tram_bell", 0.6)
 		if p.distance_to(world.player.global_position) < 4.0 and world.player.fallen <= 0.0:
 			world.player.fall(2.5)
-			world.banner("Дзынь!", "Трамвай не тормозит. Пути переходи только по зебре.")
+			world.banner(Game.loc("Дзынь!"), Game.loc("Трамвай не тормозит. Пути переходи только по зебре."))
 	else:
 		body.visible = false
 		body.global_position = Vector3(0, -50, 0)

@@ -39,7 +39,7 @@ func _ready() -> void:
 	ps.content_margin_left = 16
 	ps.content_margin_right = 16
 	pill.add_theme_stylebox_override("panel", ps)
-	var vl = _text("v%s  ·  главы 1–5" % Game.VERSION, 20, 600, UiKit.INK)
+	var vl = _text(Game.loc("v%s  ·  главы 1–5") % Game.VERSION, 20, 600, UiKit.INK)
 	pill.add_child(vl)
 	add_child(pill)
 	resized.connect(_layout)
@@ -90,13 +90,13 @@ func _build_logo() -> void:
 	logo.size = Vector2(820, 360)
 	logo.pivot_offset = Vector2(300, 200)
 	add_child(logo)
-	var l1 = _text("ГОРЯЧАЯ", 104, 900, Color("fff6d8"), 26, 9)
+	var l1 = _text(Game.loc("ГОРЯЧАЯ"), 104, 900, Color("fff6d8"), 26, 9)
 	l1.position = Vector2(14, 0)
 	logo.add_child(l1)
-	var l2 = _text("СУМКА", 164, 900, UiKit.SUN, 30, 12)
+	var l2 = _text(Game.loc("СУМКА"), 164, 900, UiKit.SUN, 30, 12)
 	l2.position = Vector2(0, 86)
 	logo.add_child(l2)
-	var w2 = UiKit.font(900).get_string_size("СУМКА", HORIZONTAL_ALIGNMENT_LEFT, -1, 164).x
+	var w2 = UiKit.font(900).get_string_size(Game.loc("СУМКА"), HORIZONTAL_ALIGNMENT_LEFT, -1, 164).x
 	var bag = Bag.new()
 	bag.size = Vector2(150, 170)
 	bag.position = Vector2(w2 + 34, 70)
@@ -110,7 +110,7 @@ func _build_logo() -> void:
 	rs.shadow_size = 1
 	rs.shadow_offset = Vector2(0, 6)
 	rib.add_theme_stylebox_override("panel", rs)
-	var rl = _text("СИМУЛЯТОР КУРЬЕРА", 32, 800, Color.WHITE, 8)
+	var rl = _text(Game.loc("СИМУЛЯТОР КУРЬЕРА"), 32, 800, Color.WHITE, 8)
 	var fv = UiKit.font(800).duplicate()
 	fv.spacing_glyph = 3
 	rl.add_theme_font_override("font", fv)
@@ -118,7 +118,7 @@ func _build_logo() -> void:
 	rib.position = Vector2(30, 276)
 	rib.rotation = deg_to_rad(-2)
 	logo.add_child(rib)
-	var sub = _text("четыре района большого города — на велике, самокате и мопеде", 23, 600, Color("fff6d8"), 8)
+	var sub = _text(Game.loc("четыре района большого города — на велике, самокате и мопеде"), 23, 600, Color("fff6d8"), 8)
 	sub.position = Vector2(40, 342)
 	logo.add_child(sub)
 
@@ -128,13 +128,13 @@ func _build_buttons() -> void:
 	var has = has_save
 	if has:
 		var st = Game.state
-		var sub = "день %d  ·  %s" % [int(st["day"]), Game.district_title()]
-		_button("Продолжить", sub, "play", UiKit.SUN, func(): started.emit())
-	_button("Новая игра", "" if has else "первая смена в Старом городе", "new",
+		var sub = Game.loc("день %d  ·  %s") % [int(st["day"]), Game.district_title()]
+		_button(Game.loc("Продолжить"), sub, "play", UiKit.SUN, func(): started.emit())
+	_button(Game.loc("Новая игра"), "" if has else Game.loc("первая смена в Старом городе"), "new",
 		Color("fbf3e2") if has else UiKit.SUN, _new_game)
-	_button("Настройки", "", "gear", Color("fbf3e2"), _settings)
+	_button(Game.loc("Настройки"), "", "gear", Color("fbf3e2"), _settings)
 	if Game.is_tv or (not OS.has_feature("web") and not OS.has_feature("mobile")):
-		_button("Выход", "", "exit", Color("e8dcc4"), func(): get_tree().quit())
+		_button(Game.loc("Выход"), "", "exit", Color("e8dcc4"), func(): get_tree().quit())
 	for i in buttons.size():
 		var b = buttons[i]
 		b.focus_neighbor_top = b.get_path_to(buttons[(i - 1 + buttons.size()) % buttons.size()])
@@ -281,18 +281,18 @@ func _new_game() -> void:
 		return
 	var m = _modal()
 	var v = m.get_meta("box")
-	v.add_child(_text("Начать заново?", 46, 800, UiKit.INK))
-	var l = UiKit.label("Сохранённая игра (день %d) будет удалена, и смена начнётся с первого дня." % int(Game.state["day"]), 24, UiKit.INK, true)
+	v.add_child(_text(Game.loc("Начать заново?"), 46, 800, UiKit.INK))
+	var l = UiKit.label(Game.loc("Сохранённая игра (день %d) будет удалена, и смена начнётся с первого дня.") % int(Game.state["day"]), 24, UiKit.INK, true)
 	l.custom_minimum_size = Vector2(560, 0)
 	v.add_child(l)
 	var row = UiKit.hbox(16)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	var yes = UiKit.button("Да, заново", func():
+	var yes = UiKit.button(Game.loc("Да, заново"), func():
 		Game.delete_save()
 		m.queue_free()
 		started.emit(), 260, UiKit.CORAL)
 	row.add_child(yes)
-	var no = UiKit.button("Отмена", _close_modal, 220, Color("e8dcc4"))
+	var no = UiKit.button(Game.loc("Отмена"), _close_modal, 220, Color("e8dcc4"))
 	row.add_child(no)
 	v.add_child(row)
 	no.grab_focus.call_deferred()
@@ -320,7 +320,14 @@ func _modal() -> Control:
 
 func _settings() -> void:
 	var m = _modal()
-	var first = SettingsPanel.fill(m.get_meta("box"), Callable(), _close_modal)
+	var before: String = Game.settings["language"]
+	var done = func():
+		if before != Game.settings["language"]:
+			Game.set_language(Game.settings["language"])
+			get_tree().reload_current_scene.call_deferred()
+		else:
+			_close_modal()
+	var first = SettingsPanel.fill(m.get_meta("box"), Callable(), done, true)
 	first.grab_focus.call_deferred()
 
 

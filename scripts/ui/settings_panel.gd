@@ -6,14 +6,14 @@ extends RefCounted
 
 ## Fills `v` with the settings rows. `apply` runs after shadows/quality change (the world re-applies its
 ## graphics; an empty Callable on the title screen), `done` closes the panel. Returns the control to focus first.
-static func fill(v: VBoxContainer, apply: Callable, done: Callable) -> Control:
-	var t = UiKit.title("Настройки", 44)
+static func fill(v: VBoxContainer, apply: Callable, done: Callable, show_language := false) -> Control:
+	var t = UiKit.title(Game.loc("Настройки"), 44)
 	t.add_theme_font_override("font", UiKit.font(800))
 	v.add_child(t)
 	var first: Control
-	var sliders = [["music", "Музыка", 0.0, 1.0], ["sfx", "Звуки", 0.0, 1.0]]
+	var sliders = [["music", Game.loc("Музыка"), 0.0, 1.0], ["sfx", Game.loc("Звуки"), 0.0, 1.0]]
 	if not Game.is_tv:
-		sliders.append(["mouse_sens", "Чувствительность мыши", 0.02, 0.8])
+		sliders.append(["mouse_sens", Game.loc("Чувствительность мыши"), 0.02, 0.8])
 	for k in sliders:
 		var key: String = k[0]
 		var row = UiKit.hbox(10)
@@ -32,9 +32,9 @@ static func fill(v: VBoxContainer, apply: Callable, done: Callable) -> Control:
 		v.add_child(row)
 		if first == null:
 			first = s
-	var checks = [["invert_y", "Инвертировать камеру по вертикали"], ["shadows", "Тени"]]
+	var checks = [["invert_y", Game.loc("Инвертировать камеру по вертикали")], ["shadows", Game.loc("Тени")]]
 	if not OS.has_feature("web") and not OS.has_feature("mobile"):
-		checks.append(["fullscreen", "Полный экран"])
+		checks.append(["fullscreen", Game.loc("Полный экран")])
 	for k in checks:
 		var key: String = k[0]
 		var cb = CheckBox.new()
@@ -46,16 +46,20 @@ static func fill(v: VBoxContainer, apply: Callable, done: Callable) -> Control:
 			if key == "shadows" and apply.is_valid():
 				apply.call())
 		v.add_child(cb)
-	v.add_child(_choice("Графика", [[0, "Низкая"], [1, "Средняя"], [2, "Высокая"]], int(Game.settings["quality"]),
+	v.add_child(_choice(Game.loc("Графика"), [[0, Game.loc("Низкая")], [1, Game.loc("Средняя")], [2, Game.loc("Высокая")]], int(Game.settings["quality"]),
 		func(q):
 			Game.settings["quality"] = q
 			Game.settings["quality_set"] = true
 			if apply.is_valid():
 				apply.call()))
 	if not Game.is_tv:
-		v.add_child(_choice("Сенсорное управление", [["auto", "Авто"], ["on", "Вкл"], ["off", "Выкл"]],
+		v.add_child(_choice(Game.loc("Сенсорное управление"), [["auto", Game.loc("Авто")], ["on", Game.loc("Вкл")], ["off", Game.loc("Выкл")]],
 			Game.settings["touch"], func(o): Game.settings["touch"] = o))
-	v.add_child(UiKit.button("Готово", func(): Game.save_settings(); done.call(), 660))
+	if show_language:
+		v.add_child(_choice("Language / Язык", [["ru", "Русский"], ["en", "English"]],
+			Game.settings["language"], func(lang): Game.settings["language"] = lang))
+	v.add_child(UiKit.label("Mikhalych voice / Голос Михалыча (elevenlabs.io)", 18))
+	v.add_child(UiKit.button(Game.loc("Готово"), func(): Game.save_settings(); done.call(), 660))
 	return first
 
 

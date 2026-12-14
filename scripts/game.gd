@@ -1,7 +1,9 @@
 extends Node
 ## Global state: progress, settings, catalogue, save/load, input map. Autoload "Game".
 
-const VERSION = "0.4.8"
+const L10n = preload("res://scripts/l10n.gd")
+
+const VERSION = "0.4.9"
 const SAVE_PATH = "user://save.json"
 const SETTINGS_PATH = "user://settings.json"
 const DISTRICTS = {
@@ -45,10 +47,15 @@ var flags = {}          # parsed debug flags after "--"
 
 var settings = {
 	"music": 0.0, "sfx": 0.8, "quality": 1, "mouse_sens": 0.22, "invert_y": false, "touch": "auto",
-	"shadows": true, "fullscreen": false,
+	"shadows": true, "fullscreen": false, "language": "ru",
 }
 
 var state = {}
+var ui_districts: Dictionary
+var ui_vehicles: Dictionary
+var ui_shop: Dictionary
+var ui_ranks: Array
+var ui_keepsakes: Dictionary
 
 ## Catalogue: id -> {name, price, kind, desc}
 const SHOP = {
@@ -134,6 +141,10 @@ func _ready() -> void:
 		get_tree().quit_on_go_back = false
 	_build_input_map()
 	load_settings()
+	var lang: String = settings.get("language", "ru")
+	if flag("language") and not flags["language"].is_empty():
+		lang = flags["language"][0]
+	set_language(lang)
 	if not bool(settings.get("quality_set", false)):
 		settings["quality"] = _auto_quality()
 	if flag("quality"):
@@ -182,22 +193,75 @@ func load_json(path: String) -> Variant:
 	return JSON.parse_string(f.get_as_text())
 
 
+## Change locale without touching the saved game or the original Russian catalogue.
+func set_language(lang: String) -> void:
+	var locale := "en" if lang == "en" else "ru"
+	TranslationServer.set_locale(locale)
+	L10n.activate(locale)
+	ui_districts = loc_tree(DISTRICTS)
+	ui_vehicles = loc_tree(VEH)
+	ui_shop = loc_tree(SHOP)
+	ui_ranks = loc_tree(RANKS)
+	ui_keepsakes = loc_tree(KEEPSAKES)
+	level_loaded = ""
+	if not OS.has_feature("web"):
+		get_window().title = loc("Горячая сумка")
+
+
+func loc(value: String) -> String:
+	return L10n.message(value)
+
+
+func loc_tree(value: Variant) -> Variant:
+	if TranslationServer.get_locale() != "en":
+		return value
+	if value is String:
+		return loc(value)
+	if value is Dictionary:
+		var result := {}
+		for key in value:
+			result[key] = loc_tree(value[key])
+		return result
+	if value is Array:
+		var result := []
+		for child in value:
+			result.append(loc_tree(child))
+		return result
+	return value
+
+
+## The wording of challenges is derived from IDs and goals, so old saves change language too.
+func task_text(task: Dictionary, weekly: bool) -> String:
+	var id := String(task.get("id", ""))
+	if weekly:
+		match id:
+			"deliver": return loc("Доставь %d заказов за неделю") % int(task.get("goal", 0))
+			"ontime": return loc("Доставь %d заказов без опозданий") % int(task.get("goal", 0))
+			"quest": return loc("Выполни квест постоянного клиента")
+	else:
+		match id:
+			"deliver": return loc("Доставь 4 заказа")
+			"five": return loc("Получи 3 оценки «5 звёзд»")
+			"tips": return loc("Собери 10 монет чаевых")
+	return loc(String(task.get("text", "")))
+
+
 func district() -> String:
 	var d: String = state.get("district", "old_town")
 	return d if DISTRICTS.has(d) else "old_town"
 
 
 func district_title(d = "") -> String:
-	return DISTRICTS.get(d if d != "" else district(), DISTRICTS["old_town"])["title"]
+	return ui_districts.get(d if d != "" else district(), ui_districts["old_town"])["title"]
 
 
 func load_level_data() -> void:
 	var lv = district()
 	if lv != level_loaded:
-		layout = load_json("res://assets/levels/%s_layout.json" % lv)
-		population = load_json("res://assets/levels/%s_population.json" % lv)
-		orders_data = load_json("res://assets/levels/%s_orders.json" % lv)
-		events_data = load_json("res://assets/levels/%s_events.json" % lv)
+		layout = loc_tree(load_json("res://assets/levels/%s_layout.json" % lv))
+		population = loc_tree(load_json("res://assets/levels/%s_population.json" % lv))
+		orders_data = loc_tree(load_json("res://assets/levels/%s_orders.json" % lv))
+		events_data = loc_tree(load_json("res://assets/levels/%s_events.json" % lv))
 		level_loaded = lv
 
 
@@ -237,7 +301,7 @@ func new_state() -> void:
 
 
 func veh(kind: String) -> Dictionary:
-	return VEH.get(kind, VEH["bicycle"])
+	return ui_vehicles.get(kind, ui_vehicles["bicycle"])
 
 
 func is_electric(kind: String) -> bool:
@@ -343,8 +407,8 @@ func _has_tv_ui() -> bool:
 func control_hint(text: String) -> String:
 	if not is_tv:
 		return text
-	return (text.replace(" (Tab)", " (через меню смены)").replace(" (C)", " (в меню смены)")
-		.replace(" (X)", " (предметы в меню смены)").replace(" (F)", " (через меню смены)").replace(" (E)", " (OK)"))
+	return (text.replace(" (Tab)", loc(" (через меню смены)")).replace(" (C)", loc(" (в меню смены)"))
+		.replace(" (X)", loc(" (предметы в меню смены)")).replace(" (F)", loc(" (через меню смены)")).replace(" (E)", " (OK)"))
 
 
 func is_touch() -> bool:
@@ -432,7 +496,7 @@ func rank() -> int:
 
 
 func rank_title(r = -1) -> String:
-	return RANKS[rank() if r < 0 else r]["title"]
+	return ui_ranks[rank() if r < 0 else r]["title"]
 
 
 ## 0..1 progress to the next rank (1 at the top).
@@ -461,9 +525,9 @@ func tip_rank_mult() -> float:
 func buy_block_reason(id: String) -> String:
 	var it: Dictionary = SHOP[id]
 	if it["kind"] == "vehicle" and rank() < int(VEH_RANK.get(id, 0)):
-		return "Нужно звание «%s»." % rank_title(int(VEH_RANK[id]))
+		return loc("Нужно звание «%s».") % rank_title(int(VEH_RANK[id]))
 	if it["kind"] == "upgrade" and id in ["battery", "motor"] and not owns_electric():
-		return "Нужен электротранспорт."
+		return loc("Нужен электротранспорт.")
 	return ""
 
 

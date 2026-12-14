@@ -90,46 +90,46 @@ func events_allowed() -> bool:
 func objective() -> String:
 	match step():
 		0:
-			return "Поговори с наставником %s (подойди и нажми %s)" % [MENTOR, "OK" if Game.is_tv else "E"]
+			return Game.loc("Поговори с наставником %s (подойди и нажми %s)") % [Game.loc(MENTOR), "OK" if Game.is_tv else "E"]
 		1:
-			return "Открой «Хоп!» из меню смены и прими первый заказ" if Game.is_tv else "Открой приложение «Хоп!» (Tab) и прими первый заказ"
+			return Game.loc("Открой «Хоп!» из меню смены и прими первый заказ") if Game.is_tv else Game.loc("Открой приложение «Хоп!» (Tab) и прими первый заказ")
 		2:
-			return "Езжай в ресторан по зелёной линии GPS и забери заказ (%s у окна выдачи)" % ("OK" if Game.is_tv else "E")
+			return Game.loc("Езжай в ресторан по зелёной линии GPS и забери заказ (%s у окна выдачи)") % ("OK" if Game.is_tv else "E")
 		3:
-			return "Довези заказ: номер дома и подъезд — на табличке у двери"
+			return Game.loc("Довези заказ: номер дома и подъезд — на табличке у двери")
 		4:
-			return "Вернись к %s у кафе курьеров" % MENTOR
+			return Game.loc("Вернись к %s у кафе курьеров") % Game.loc(MENTOR)
 	match chapter():
 		2:
 			if not Game.state["owned"].get("scooter", false):
-				return "Глава 2. Накопи на свой самокат: %s / %d монет (мастерская)" % [Game.money_text(), Game.SHOP["scooter"]["price"]]
-			return "Глава 2 пройдена! Свободная смена"
+				return Game.loc("Глава 2. Накопи на свой самокат: %s / %d монет (мастерская)") % [Game.money_text(), Game.ui_shop["scooter"]["price"]]
+			return Game.loc("Глава 2 пройдена! Свободная смена")
 		3:
 			if here() != "city":
-				return "Глава 3. Мост открыли! Езжай в «Сити» — мост на набережной (GPS)"
-			var t = "Глава 3. Доставь заказы в «Сити»: %d / %d" % [progress("city"), CITY_GOAL]
+				return Game.loc("Глава 3. Мост открыли! Езжай в «Сити» — мост на набережной (GPS)")
+			var t = Game.loc("Глава 3. Доставь заказы в «Сити»: %d / %d") % [progress("city"), CITY_GOAL]
 			if not Game.state.get("pass", false):
-				t += ". Без пропуска охрана в башнях задерживает"
+				t += Game.loc(". Без пропуска охрана в башнях задерживает")
 			return t
 		4:
 			if here() != "berezki":
-				return "Глава 4. Езжай в «Берёзки» — восточный конец проспекта (GPS)"
-			return "Глава 4. Ночные заказы в «Берёзках» (после 20:00): %d / %d" % [progress("night"), NIGHT_GOAL]
+				return Game.loc("Глава 4. Езжай в «Берёзки» — восточный конец проспекта (GPS)")
+			return Game.loc("Глава 4. Ночные заказы в «Берёзках» (после 20:00): %d / %d") % [progress("night"), NIGHT_GOAL]
 		5:
 			if Game.state.get("dream", "locked") != "open":
-				return "Глава 5. Ресторан мечты: накопи %s / %d монет и рейтинг %.1f / %.1f — помещение на Часовой площади" % [
+				return Game.loc("Глава 5. Ресторан мечты: накопи %s / %d монет и рейтинг %.1f / %.1f — помещение на Часовой площади") % [
 					Game.money_text(), Game.DREAM_PRICE, float(Game.state["rating"]), Game.DREAM_RATING]
 			if Game.quest_state("critic") != "done":
 				if here() != "old_town":
-					return "Глава 5. Критик ждёт ужин из твоего ресторана — возвращайся в Старый город"
-				return "Глава 5. Ужин для критика: забери заказ в своём ресторане и довези идеально"
-	return "Свободная игра: твой ресторан работает, город твой!"
+					return Game.loc("Глава 5. Критик ждёт ужин из твоего ресторана — возвращайся в Старый город")
+				return Game.loc("Глава 5. Ужин для критика: забери заказ в своём ресторане и довези идеально")
+	return Game.loc("Свободная игра: твой ресторан работает, город твой!")
 
 
 func chapter_title() -> String:
-	var names: Array = Game.events_data.get("chapters", ["Первая смена", "Свой самокат", "Деловой центр", "Ночные смены", "Ресторан мечты"])
+	var names: Array = Game.events_data.get("chapters", [Game.loc("Первая смена"), Game.loc("Свой самокат"), Game.loc("Деловой центр"), Game.loc("Ночные смены"), Game.loc("Ресторан мечты")])
 	var c = chapter()
-	return "Глава %d. %s" % [c, names[clamp(c - 1, 0, names.size() - 1)]]
+	return Game.loc("Глава %d. %s") % [c, names[clamp(c - 1, 0, names.size() - 1)]]
 
 
 ## Where the GPS points when there is no order: the way to the next chapter's district.
@@ -146,7 +146,7 @@ func guide_target() -> Dictionary:
 	elif chapter() == 5 and here() == "old_town" and Game.state.get("dream", "locked") != "open" and _dream_affordable():
 		var dr: Dictionary = Game.orders_data["restaurants"].get("dream", {})
 		if not dr.is_empty():
-			return {"pos": Vector3(dr["pickup"][0], 0, dr["pickup"][2]), "label": "Помещение «Сдаётся»", "kind": "dream"}
+			return {"pos": Vector3(dr["pickup"][0], 0, dr["pickup"][2]), "label": Game.loc("Помещение «Сдаётся»"), "kind": "dream"}
 	if want == "":
 		return {}
 	for e in Game.layout.get("district", {}).get("exits", []):
@@ -160,22 +160,22 @@ func guide_target() -> Dictionary:
 
 func start_day() -> void:
 	if step() == 0 and int(Game.state["day"]) == 1:
-		world.banner("Глава 1. Первая смена", "Ты приехал в большой город с мечтой о своём ресторане. Начнём с доставки!")
+		world.banner(Game.loc("Глава 1. Первая смена"), Game.loc("Ты приехал в большой город с мечтой о своём ресторане. Начнём с доставки!"))
 	elif chapter() == 3 and here() == "old_town" and not Game.state.get("ch3_called", false):
 		_start_chapter3()
 	elif chapter() == 3 and here() == "city" and progress("city") == 0:
-		world.banner("Деловой центр «Сити»", "Стеклянные башни, обеденный пик и щедрые чаевые. Но на входе — охрана, а у дверей — красная разметка: эвакуатор!")
+		world.banner(Game.loc("Деловой центр «Сити»"), Game.loc("Стеклянные башни, обеденный пик и щедрые чаевые. Но на входе — охрана, а у дверей — красная разметка: эвакуатор!"))
 	elif chapter() == 4 and here() == "berezki" and progress("night") == 0:
-		world.banner("Спальный район «Берёзки»", "Одинаковые панельки, «корпус 3 строение 2» и лифты, которые ломаются. Ночью заказы дороже!")
+		world.banner(Game.loc("Спальный район «Берёзки»"), Game.loc("Одинаковые панельки, «корпус 3 строение 2» и лифты, которые ломаются. Ночью заказы дороже!"))
 	elif chapter() >= 4 and here() == "old_town" and not Game.state.get("gastro_called", false):
 		_gastro_call()
 	elif here() == "gastro" and progress("gastro") == 0 and not Game.state.get("gastro_seen", false):
 		Game.state["gastro_seen"] = true
-		world.banner("Гастроквартал и Большой парк", "Крытый рынок, пельмени, рамен и блины, а за дорогой — парк с прудом. В парк на моторе нельзя: паркуйся у ворот!")
+		world.banner(Game.loc("Гастроквартал и Большой парк"), Game.loc("Крытый рынок, пельмени, рамен и блины, а за дорогой — парк с прудом. В парк на моторе нельзя: паркуйся у ворот!"))
 	if world.daynight.snow_cover > 0.5 and not Game.state.get("snow_called", false) and step() >= 5:
 		Game.state["snow_called"] = true
-		world.get_tree().create_timer(5.0).timeout.connect(func(): mentor_call("Видал, какой снег навалил? Первый в этом году! Скользко — тормози заранее, на самокате вообще аккуратнее. Еда стынет быстрее, зато за снег доплачивают. И перчатки купи, руки отморозишь!",
-			"Снегопад!", "Скользко, еда остывает быстрее, батареи садятся. Зато оплата выше."))
+		world.get_tree().create_timer(5.0).timeout.connect(func(): mentor_call(Game.loc("Видал, какой снег навалил? Первый в этом году! Скользко — тормози заранее, на самокате вообще аккуратнее. Еда стынет быстрее, зато за снег доплачивают. И перчатки купи, руки отморозишь!"),
+			Game.loc("Снегопад!"), Game.loc("Скользко, еда остывает быстрее, батареи садятся. Зато оплата выше.")))
 	_check_quests()
 
 
@@ -183,56 +183,56 @@ func start_day() -> void:
 func talk_mentor() -> void:
 	match step():
 		0:
-			world.dialog(MENTOR, "О, новенький! Я Михалыч, тридцать лет в доставке. Видишь велик? Это твой боевой конь. Скрипит, зато не разряжается!", [
-				["Здравствуйте! Научите?", func(): _mentor_1()],
-				["А можно сразу самокат?", func(): world.dialog(MENTOR, "Ха! Самокат надо заработать. Или арендовать в мастерской. Но сначала — первый заказ!", [["Ладно, давай заказ", func(): _mentor_1()]])],
+			world.dialog(MENTOR, Game.loc("О, новенький! Я Михалыч, тридцать лет в доставке. Видишь велик? Это твой боевой конь. Скрипит, зато не разряжается!"), [
+				[Game.loc("Здравствуйте! Научите?"), func(): _mentor_1()],
+				[Game.loc("А можно сразу самокат?"), func(): world.dialog(MENTOR, Game.loc("Ха! Самокат надо заработать. Или арендовать в мастерской. Но сначала — первый заказ!"), [[Game.loc("Ладно, давай заказ"), func(): _mentor_1()]])],
 			])
 		4:
-			world.dialog(MENTOR, "Ну как, жив? Клиент поставил оценку — это твой рейтинг. Выше рейтинг — дороже заказы. Ниже 3 — предупреждение, ниже 2,5 — бан на день.", [
-				["А что дальше?", func(): _mentor_5()],
+			world.dialog(MENTOR, Game.loc("Ну как, жив? Клиент поставил оценку — это твой рейтинг. Выше рейтинг — дороже заказы. Ниже 3 — предупреждение, ниже 2,5 — бан на день."), [
+				[Game.loc("А что дальше?"), func(): _mentor_5()],
 			])
 		_:
 			var tips = [
-				"Брусчатка трясёт торты. Если везёшь торт — по асфальту или медленно.",
-				"Через парк и по лестницам на велике короче. Самокат по лестнице не поедет!",
-				"Замок купи. В этом районе велики уводят — моргнуть не успеешь.",
-				"Звонить клиенту (C) можно, но некоторые просили не звонить. Читай заметки в заказе!",
-				"На станциях у кафе зарядка самоката бесплатная. Телефон заряжай в кафе.",
-				"Полиция штрафует за езду по тротуару и на красный. Рядом с постом — по правилам!",
-				"Дождь — надбавка к оплате, но еда мокнет. Непромокаемая сумка окупается за два дня.",
-				"Бабушка Зина печёт лучшие пирожки... а заказывает торты. Будь с ней ласковым.",
+				Game.loc("Брусчатка трясёт торты. Если везёшь торт — по асфальту или медленно."),
+				Game.loc("Через парк и по лестницам на велике короче. Самокат по лестнице не поедет!"),
+				Game.loc("Замок купи. В этом районе велики уводят — моргнуть не успеешь."),
+				Game.loc("Звонить клиенту (C) можно, но некоторые просили не звонить. Читай заметки в заказе!"),
+				Game.loc("На станциях у кафе зарядка самоката бесплатная. Телефон заряжай в кафе."),
+				Game.loc("Полиция штрафует за езду по тротуару и на красный. Рядом с постом — по правилам!"),
+				Game.loc("Дождь — надбавка к оплате, но еда мокнет. Непромокаемая сумка окупается за два дня."),
+				Game.loc("Бабушка Зина печёт лучшие пирожки... а заказывает торты. Будь с ней ласковым."),
 			]
 			if chapter() >= 3:
-				tips += ["В «Сити» не бросай самокат на красной разметке у башен — эвакуатор быстрее тебя.",
-					"Охранник Виктор любит буррито. Подружишься — пропустит без звонков.",
-					"В «Берёзках» номера домов придумывал шутник. Смотри на большие цифры на стенах.",
-					"Ночью в «Берёзках» лифты ломаются чаще. Энергетик в сумке — твой лучший друг."]
+				tips += [Game.loc("В «Сити» не бросай самокат на красной разметке у башен — эвакуатор быстрее тебя."),
+					Game.loc("Охранник Виктор любит буррито. Подружишься — пропустит без звонков."),
+					Game.loc("В «Берёзках» номера домов придумывал шутник. Смотри на большие цифры на стенах."),
+					Game.loc("Ночью в «Берёзках» лифты ломаются чаще. Энергетик в сумке — твой лучший друг.")]
 			if chapter() >= 5:
 				pass
-			tips += ["Электровелосипед — для ленивых умников: едет быстро, а ноги почти не устают.",
-				"Мопед хорош на брусчатке, но в парк и на тротуар на нём нельзя — оштрафуют.",
-				"На электромобиле не промокнешь, но парковаться придётся у тротуара и топать пешком."]
+			tips += [Game.loc("Электровелосипед — для ленивых умников: едет быстро, а ноги почти не устают."),
+				Game.loc("Мопед хорош на брусчатке, но в парк и на тротуар на нём нельзя — оштрафуют."),
+				Game.loc("На электромобиле не промокнешь, но парковаться придётся у тротуара и топать пешком.")]
 			if Game.unlocked("gastro"):
-				tips += ["На рынке рыбу дают во льду. Не тяни — лёд тает, клиент ругается.",
-					"В Большом парке заказ ждут прямо у скамейки. Паркуйся у ворот и иди пешком."]
+				tips += [Game.loc("На рынке рыбу дают во льду. Не тяни — лёд тает, клиент ругается."),
+					Game.loc("В Большом парке заказ ждут прямо у скамейки. Паркуйся у ворот и иди пешком.")]
 			if world.daynight.snow_cover > 0.5:
-				tips += ["В снег на самокате — как на коньках. Широкие шины спасают!",
-					"Холодно — батареи садятся быстрее. Заряжайся почаще."]
+				tips += [Game.loc("В снег на самокате — как на коньках. Широкие шины спасают!"),
+					Game.loc("Холодно — батареи садятся быстрее. Заряжайся почаще.")]
 			if chapter() >= 5:
-				tips += ["Своё дело — это тоже доставка, только наоборот. Горжусь тобой, %s!" % ("сынок" if Game.state["look"].get("gender", "m") == "m" else "дочка")]
+				tips += [Game.loc("Своё дело — это тоже доставка, только наоборот. Горжусь тобой, %s!") % (Game.loc("сынок") if Game.state["look"].get("gender", "m") == "m" else Game.loc("дочка"))]
 			var t: String = tips[randi() % tips.size()]
-			var opts = [["Спасибо, Михалыч!", func(): pass]]
+			var opts = [[Game.loc("Спасибо, Михалыч!"), func(): pass]]
 			if Game.quest_state("cake") == "offered":
-				t = "Бабушка Зина опять заказала торт для внука. Кондитерская «Вишенка», не тряси!"
+				t = Game.loc("Бабушка Зина опять заказала торт для внука. Кондитерская «Вишенка», не тряси!")
 			if chapter() == 5 and Game.state.get("dream", "locked") != "open":
-				t = "Видишь пустое помещение рядом с кондитерской? «Сдаётся». Собери %d монет и держи рейтинг от %.1f — и это будет твой ресторан." % [Game.DREAM_PRICE, Game.DREAM_RATING]
+				t = Game.loc("Видишь пустое помещение рядом с кондитерской? «Сдаётся». Собери %d монет и держи рейтинг от %.1f — и это будет твой ресторан.") % [Game.DREAM_PRICE, Game.DREAM_RATING]
 			world.dialog(MENTOR, t, opts)
 
 
 func _mentor_1() -> void:
 	Game.state["tutorial"] = 1
-	world.dialog(MENTOR, "Заказы приходят в приложение «Хоп!» на телефоне (Tab). Выбирай: ближний и дешёвый или дальний и выгодный. Вот, лови первый — пицца, тут рядом.", [
-		["Открыть приложение", func(): world.open_phone()],
+	world.dialog(MENTOR, Game.loc("Заказы приходят в приложение «Хоп!» на телефоне (Tab). Выбирай: ближний и дешёвый или дальний и выгодный. Вот, лови первый — пицца, тут рядом."), [
+		[Game.loc("Открыть приложение"), func(): world.open_phone()],
 	])
 	_give_forced()
 
@@ -247,7 +247,7 @@ func _give_forced() -> void:
 	o["expires"] = 99999.0
 	o["limit"] = float(o["limit"]) + 60.0
 	o["customer"]["trait"] = "polite"
-	o["customer"]["lines"] = ["Ура, пицца! Спасибо, курьер!", "Как быстро! Держи на чай."]
+	o["customer"]["lines"] = [Game.loc("Ура, пицца! Спасибо, курьер!"), Game.loc("Как быстро! Держи на чай.")]
 	o["customer"]["tip"] = 1.0
 	o["tutorial"] = true
 	world.orders.offers.append(o)
@@ -272,8 +272,8 @@ func _mentor_5() -> void:
 	Game.state["tutorial"] = 5
 	Game.state["chapter"] = 2
 	Game.save_game()
-	world.dialog(MENTOR, "Дальше — сам. Цель простая: накопи 300 монет на свой самокат. Он быстрее, но его надо заряжать — станции вон там. А пока можно арендовать в мастерской за %d в день. Удачи, и не давай «Молнии» хватать твои заказы!" % Game.SCOOTER_RENT, [
-		["Погнали!", func(): world.banner("Глава 2. Свой самокат", "Копи монеты, береги рейтинг, обходи неприятности.")],
+	world.dialog(MENTOR, Game.loc("Дальше — сам. Цель простая: накопи 300 монет на свой самокат. Он быстрее, но его надо заряжать — станции вон там. А пока можно арендовать в мастерской за %d в день. Удачи, и не давай «Молнии» хватать твои заказы!") % Game.SCOOTER_RENT, [
+		[Game.loc("Погнали!"), func(): world.banner(Game.loc("Глава 2. Свой самокат"), Game.loc("Копи монеты, береги рейтинг, обходи неприятности."))],
 	])
 	Sfx.play("level_up")
 
@@ -281,7 +281,7 @@ func _mentor_5() -> void:
 ## The mentor rings the courier's phone (chapters 3-5 happen away from his cafe).
 func mentor_call(text: String, title: String, sub: String) -> void:
 	Sfx.play("ring")
-	world.dialog(MENTOR + " (звонок)", text, [["Понял, Михалыч!", func(): world.banner(title, sub)]])
+	world.dialog(MENTOR + Game.loc(" (звонок)"), text, [[Game.loc("Понял, Михалыч!"), func(): world.banner(title, sub)]])
 
 
 # ---------------------------------------------------------------- chapters 3-5
@@ -291,8 +291,8 @@ func _start_chapter3() -> void:
 	Game.state["ch3_called"] = true
 	Game.save_game()
 	Sfx.play("level_up")
-	mentor_call("Алло! Слыхал? Мост через реку починили! За ним «Сити» — стекло, бетон и офисы. Там обед в полдень, чаевые щедрые, но на входе охрана. Сгоняй, покажи себя: пять доставок — и ты там свой.",
-		"Глава 3. Деловой центр", "Мост на набережной открыт. Доставь %d заказов в «Сити»." % CITY_GOAL)
+	mentor_call(Game.loc("Алло! Слыхал? Мост через реку починили! За ним «Сити» — стекло, бетон и офисы. Там обед в полдень, чаевые щедрые, но на входе охрана. Сгоняй, покажи себя: пять доставок — и ты там свой."),
+		Game.loc("Глава 3. Деловой центр"), Game.loc("Мост на набережной открыт. Доставь %d заказов в «Сити».") % CITY_GOAL)
 
 
 func _start_chapter4() -> void:
@@ -301,24 +301,24 @@ func _start_chapter4() -> void:
 	Game.state["unlocked"]["gastro"] = true
 	Game.save_game()
 	Sfx.play("level_up")
-	mentor_call("Ну ты даёшь, «Сити» покорил! Теперь ночные смены. Дорогу на «Берёзки» открыли — это за восточным концом проспекта. Ночью заказы дороже, но дворы тёмные, лифты ломаются, а номера домов... сам увидишь. Четыре ночные доставки — и поговорим о твоей мечте.",
-		"Глава 4. Ночные смены", "Дорога в «Берёзки» открыта. Ночью (после 20:00) — %d доставок." % NIGHT_GOAL)
+	mentor_call(Game.loc("Ну ты даёшь, «Сити» покорил! Теперь ночные смены. Дорогу на «Берёзки» открыли — это за восточным концом проспекта. Ночью заказы дороже, но дворы тёмные, лифты ломаются, а номера домов... сам увидишь. Четыре ночные доставки — и поговорим о твоей мечте."),
+		Game.loc("Глава 4. Ночные смены"), Game.loc("Дорога в «Берёзки» открыта. Ночью (после 20:00) — %d доставок.") % NIGHT_GOAL)
 
 
 func _gastro_call() -> void:
 	Game.state["gastro_called"] = true
 	Game.state["unlocked"]["gastro"] = true
 	Game.save_game()
-	mentor_call("Слушай, на западном конце проспекта открыли Гастроквартал! Крытый рынок, пельменная, раменная, гриль, блинная — заказов море. А рядом Большой парк: там люди пикники устраивают, а зимой на пруду каток. Только на мопеде или машине в парк не пустят — пешком или на велике!",
-		"Гастроквартал открыт", "Езжай на запад по проспекту: рынок, рестораны и Большой парк.")
+	mentor_call(Game.loc("Слушай, на западном конце проспекта открыли Гастроквартал! Крытый рынок, пельменная, раменная, гриль, блинная — заказов море. А рядом Большой парк: там люди пикники устраивают, а зимой на пруду каток. Только на мопеде или машине в парк не пустят — пешком или на велике!"),
+		Game.loc("Гастроквартал открыт"), Game.loc("Езжай на запад по проспекту: рынок, рестораны и Большой парк."))
 
 
 func _start_chapter5() -> void:
 	Game.state["chapter"] = 5
 	Game.save_game()
 	Sfx.play("level_up")
-	mentor_call("Слушай внимательно. На Часовой площади, рядом с «Вишенкой», сдаётся помещение. Я договорился с хозяином: %d монет — и оно твоё. Только рейтинг держи от %.1f, он справки наводит. Пора открывать свой ресторан!" % [Game.DREAM_PRICE, Game.DREAM_RATING],
-		"Глава 5. Ресторан мечты", "Накопи %d монет и рейтинг %.1f. Помещение — на Часовой площади." % [Game.DREAM_PRICE, Game.DREAM_RATING])
+	mentor_call(Game.loc("Слушай внимательно. На Часовой площади, рядом с «Вишенкой», сдаётся помещение. Я договорился с хозяином: %d монет — и оно твоё. Только рейтинг держи от %.1f, он справки наводит. Пора открывать свой ресторан!") % [Game.DREAM_PRICE, Game.DREAM_RATING],
+		Game.loc("Глава 5. Ресторан мечты"), Game.loc("Накопи %d монет и рейтинг %.1f. Помещение — на Часовой площади.") % [Game.DREAM_PRICE, Game.DREAM_RATING])
 
 
 func _dream_affordable() -> bool:
@@ -330,21 +330,21 @@ func dream_label() -> String:
 	if st == "open":
 		return ""
 	if chapter() < 5:
-		return "Помещение «Сдаётся»... Тут бы ресторан открыть"
-	return "Купить помещение под ресторан: %d мон. (рейтинг от %.1f)" % [Game.DREAM_PRICE, Game.DREAM_RATING]
+		return Game.loc("Помещение «Сдаётся»... Тут бы ресторан открыть")
+	return Game.loc("Купить помещение под ресторан: %d мон. (рейтинг от %.1f)") % [Game.DREAM_PRICE, Game.DREAM_RATING]
 
 
 func dream_action() -> void:
 	if chapter() < 5:
-		world.toast("Дверь заколочена. Табличка: «Сдаётся». Когда-нибудь...", 2.5)
+		world.toast(Game.loc("Дверь заколочена. Табличка: «Сдаётся». Когда-нибудь..."), 2.5)
 		return
 	if not _dream_affordable():
-		world.toast("Нужно %d монет (у тебя %s) и рейтинг от %.1f (у тебя %.2f)." % [Game.DREAM_PRICE, Game.money_text(), Game.DREAM_RATING, float(Game.state["rating"])], 3.0)
+		world.toast(Game.loc("Нужно %d монет (у тебя %s) и рейтинг от %.1f (у тебя %.2f).") % [Game.DREAM_PRICE, Game.money_text(), Game.DREAM_RATING, float(Game.state["rating"])], 3.0)
 		Sfx.play("fail")
 		return
-	world.dialog("Хозяин помещения", "— Михалыч за тебя поручился. %d монет — и ключи твои. По рукам?" % Game.DREAM_PRICE, [
-		["По рукам!", func(): buy_dream()],
-		["Ещё подумаю", func(): pass],
+	world.dialog(Game.loc("Хозяин помещения"), Game.loc("— Михалыч за тебя поручился. %d монет — и ключи твои. По рукам?") % Game.DREAM_PRICE, [
+		[Game.loc("По рукам!"), func(): buy_dream()],
+		[Game.loc("Ещё подумаю"), func(): pass],
 	])
 
 
@@ -354,7 +354,7 @@ func buy_dream() -> void:
 	Game.save_game()
 	world.apply_dream()
 	Sfx.play("level_up")
-	world.banner("Ресторан «Горячая сумка» открыт!", "Вывеска горит, повар на месте. Первый заказ — от самого строгого критика города...")
+	world.banner(Game.loc("Ресторан «Горячая сумка» открыт!"), Game.loc("Вывеска горит, повар на месте. Первый заказ — от самого строгого критика города..."))
 	world.get_tree().create_timer(4.0).timeout.connect(func(): _check_quests())
 
 
@@ -372,11 +372,11 @@ func on_hour(h: int) -> void:
 
 func banter() -> void:
 	if _banter_left.is_empty():
-		_banter_left = BANTER.duplicate()
+		_banter_left = Game.loc_tree(BANTER).duplicate()
 		_banter_left.shuffle()
 	var line: String = _banter_left.pop_back()
 	Sfx.play("ring", 0.5)
-	world.toast(MENTOR + ": " + line, 6.0)
+	world.toast(Game.loc(MENTOR) + ": " + line, 6.0)
 	Sfx.say("mikhalych", line)
 
 
@@ -399,17 +399,17 @@ func on_deliver(o: Dictionary, res: Dictionary) -> void:
 		Game.state["quests"][q] = "done"
 		var qd: Dictionary = Game.orders_data["quests"][q]
 		Game.earn(float(qd["reward"]))
-		var ks = Game.KEEPSAKES.get(q, [])
+		var ks = Game.ui_keepsakes.get(q, [])
 		if not ks.is_empty() and not (q in Game.state["keepsakes"]):
 			Game.state["keepsakes"].append(q)
-			world.banner("Квест выполнен: " + qd["title"], "+%d монет и подарок для будущего ресторана: «%s»." % [int(qd["reward"]), ks[0]])
+			world.banner(Game.loc("Квест выполнен: ") + qd["title"], Game.loc("+%d монет и подарок для будущего ресторана: «%s».") % [int(qd["reward"]), ks[0]])
 		else:
-			world.banner("Квест выполнен: " + qd["title"], "Награда +%d монет. Клиент тебя запомнил!" % int(qd["reward"]))
+			world.banner(Game.loc("Квест выполнен: ") + qd["title"], Game.loc("Награда +%d монет. Клиент тебя запомнил!") % int(qd["reward"]))
 		_weekly_add("quest", 1)
 		Sfx.play("level_up")
 		if q == "guard_coffee":
 			Game.state["pass"] = true
-			world.get_tree().create_timer(3.0).timeout.connect(func(): world.banner("Пропуск получен!", "Виктор выписал тебе пропуск во все башни «Сити». Больше никаких проверок на входе."))
+			world.get_tree().create_timer(3.0).timeout.connect(func(): world.banner(Game.loc("Пропуск получен!"), Game.loc("Виктор выписал тебе пропуск во все башни «Сити». Больше никаких проверок на входе.")))
 		if q == "critic":
 			Game.state["ending_seen"] = true
 			Game.save_game()
@@ -423,12 +423,12 @@ func on_deliver(o: Dictionary, res: Dictionary) -> void:
 		if _add_progress("city") >= CITY_GOAL:
 			world.get_tree().create_timer(2.5).timeout.connect(func(): _start_chapter4())
 		else:
-			world.toast("Глава 3: доставок в «Сити» %d / %d" % [progress("city"), CITY_GOAL], 2.5)
+			world.toast(Game.loc("Глава 3: доставок в «Сити» %d / %d") % [progress("city"), CITY_GOAL], 2.5)
 	if chapter() == 4 and here() == "berezki" and world.daynight.hour >= NIGHT_FROM:
 		if _add_progress("night") >= NIGHT_GOAL:
 			world.get_tree().create_timer(2.5).timeout.connect(func(): _start_chapter5())
 		else:
-			world.toast("Глава 4: ночных доставок %d / %d" % [progress("night"), NIGHT_GOAL], 2.5)
+			world.toast(Game.loc("Глава 4: ночных доставок %d / %d") % [progress("night"), NIGHT_GOAL], 2.5)
 	_daily_progress(res)
 	_check_quests()
 
@@ -436,7 +436,7 @@ func on_deliver(o: Dictionary, res: Dictionary) -> void:
 func on_buy(id: String) -> void:
 	if id == "scooter" and chapter() == 2:
 		Game.state["chapter"] = 3
-		world.banner("Глава 2 пройдена!", "Свой самокат! Михалыч сейчас позвонит...")
+		world.banner(Game.loc("Глава 2 пройдена!"), Game.loc("Свой самокат! Михалыч сейчас позвонит..."))
 		Sfx.play("level_up")
 		world.get_tree().create_timer(3.5).timeout.connect(func(): _start_chapter3())
 	if id == "rack":
@@ -493,11 +493,11 @@ func _quest_offer(q: String) -> void:
 			o["item"] = it
 	match q:
 		"office_lunch", "board_lunch":
-			o["item"] = ["lunch", "Обед на 20 персон", "drink", 3.0]
+			o["item"] = ["lunch", Game.loc("Обед на 20 персон"), "drink", 3.0]
 			o["pay"] = float(o["pay"]) * 2.5
 			o["needs"] = "rack"
 		"cake":
-			o["item"] = ["cake", "Торт на день рождения", "fragile", 1.5]
+			o["item"] = ["cake", Game.loc("Торт на день рождения"), "fragile", 1.5]
 		"no_lift":
 			o["flags"]["broken_lift"] = true
 			o["floor"] = int(o["door"]["floors"])
@@ -512,16 +512,16 @@ func _quest_offer(q: String) -> void:
 		"market_fish":
 			o["limit"] = float(o["limit"]) * 0.85
 		"park_picnic":
-			o["item"] = ["picnic", "Шашлык для пикника", "hot", 1.5]
+			o["item"] = ["picnic", Game.loc("Шашлык для пикника"), "hot", 1.5]
 		"skater_cocoa":
-			o["item"] = ["cocoa", "Какао на всю команду", "drink_hot", 1.2]
+			o["item"] = ["cocoa", Game.loc("Какао на всю команду"), "drink_hot", 1.2]
 		"critic":
 			o["pay"] = float(o["pay"]) * 3.0
 			o["limit"] = float(o["limit"]) + 30.0
-			o["item"] = ["dream", "Ужин для критика", "hot", 2.0]
+			o["item"] = ["dream", Game.loc("Ужин для критика"), "hot", 2.0]
 	world.orders.offers.append(o)
 	world.orders.changed.emit()
-	world.banner("Новый квест: " + qd["title"], qd["text"])
+	world.banner(Game.loc("Новый квест: ") + qd["title"], qd["text"])
 	Sfx.play("notify")
 
 
@@ -535,16 +535,16 @@ func resume_quests() -> void:
 
 # ---------------------------------------------------------------- ranks
 func on_rank_up(r: int) -> void:
-	var rk: Dictionary = Game.RANKS[r]
+	var rk: Dictionary = Game.ui_ranks[r]
 	Sfx.play("level_up")
-	world.banner("Новое звание: %s!" % rk["title"], rk["perk"])
+	world.banner(Game.loc("Новое звание: %s!") % rk["title"], rk["perk"])
 	if r == Game.RANKS.size() - 1:
 		Game.state["look"]["bag"] = Game.BAG_GOLD
 		world.player.apply_look()
 		Game.save_game()
 		world.get_tree().create_timer(4.0).timeout.connect(func(): mentor_call(
-			"Слышал? Весь город говорит: «Курьер-легенда»! Я тридцать лет до такого шёл, а ты — за пару недель. Держи золотую сумку, заслужил!",
-			"Михалыч звонит", "Курьер-легенда"))
+			Game.loc("Слышал? Весь город говорит: «Курьер-легенда»! Я тридцать лет до такого шёл, а ты — за пару недель. Держи золотую сумку, заслужил!"),
+			Game.loc("Михалыч звонит"), Game.loc("Курьер-легенда")))
 
 
 # ---------------------------------------------------------------- weekly tasks (ТЗ §9: daily and weekly tasks)
@@ -556,9 +556,9 @@ func new_weekly() -> void:
 	var w = week()
 	var k = 1.0 + 0.25 * w
 	Game.state["weekly"] = [
-		{"id": "deliver", "text": "Доставь %d заказов за неделю" % int(25 * k), "goal": int(25 * k), "have": 0, "reward": int(80 * k), "done": false},
-		{"id": "ontime", "text": "Доставь %d заказов без опозданий" % int(18 * k), "goal": int(18 * k), "have": 0, "reward": int(60 * k), "done": false},
-		{"id": "quest", "text": "Выполни квест постоянного клиента", "goal": 1, "have": 0, "reward": int(50 * k), "done": false},
+		{"id": "deliver", "text": Game.loc("Доставь %d заказов за неделю") % int(25 * k), "goal": int(25 * k), "have": 0, "reward": int(80 * k), "done": false},
+		{"id": "ontime", "text": Game.loc("Доставь %d заказов без опозданий") % int(18 * k), "goal": int(18 * k), "have": 0, "reward": int(60 * k), "done": false},
+		{"id": "quest", "text": Game.loc("Выполни квест постоянного клиента"), "goal": 1, "have": 0, "reward": int(50 * k), "done": false},
 	]
 	Game.state["week"] = w
 
@@ -573,16 +573,16 @@ func _weekly_add(id: String, v: int) -> void:
 		if int(t["have"]) >= int(t["goal"]):
 			t["done"] = true
 			Game.earn(float(t["reward"]))
-			world.toast("Задание недели выполнено: %s (+%d)" % [t["text"], int(t["reward"])], 3.5)
+			world.toast(Game.loc("Задание недели выполнено: %s (+%d)") % [Game.task_text(t, true), int(t["reward"])], 3.5)
 			Sfx.play("level_up", 0.7)
 
 
 # ---------------------------------------------------------------- daily tasks
 func new_daily() -> void:
 	Game.state["daily"] = [
-		{"id": "deliver", "text": "Доставь 4 заказа", "goal": 4, "have": 0, "reward": 15, "done": false},
-		{"id": "five", "text": "Получи 3 оценки «5 звёзд»", "goal": 3, "have": 0, "reward": 15, "done": false},
-		{"id": "tips", "text": "Собери 10 монет чаевых", "goal": 10, "have": 0, "reward": 12, "done": false},
+		{"id": "deliver", "text": Game.loc("Доставь 4 заказа"), "goal": 4, "have": 0, "reward": 15, "done": false},
+		{"id": "five", "text": Game.loc("Получи 3 оценки «5 звёзд»"), "goal": 3, "have": 0, "reward": 15, "done": false},
+		{"id": "tips", "text": Game.loc("Собери 10 монет чаевых"), "goal": 10, "have": 0, "reward": 12, "done": false},
 	]
 	Game.state["daily_day"] = int(Game.state["day"])
 
@@ -605,5 +605,5 @@ func _daily_progress(res: Dictionary) -> void:
 		if int(t["have"]) >= int(t["goal"]):
 			t["done"] = true
 			Game.earn(float(t["reward"]))
-			world.toast("Задание дня выполнено: %s (+%d)" % [t["text"], int(t["reward"])], 3.0)
+			world.toast(Game.loc("Задание дня выполнено: %s (+%d)") % [Game.task_text(t, false), int(t["reward"])], 3.0)
 			Sfx.play("level_up", 0.6)

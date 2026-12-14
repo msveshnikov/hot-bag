@@ -177,7 +177,7 @@ func mount_parked() -> void:
 	if parked.is_empty() or player.riding() or player.busy > 0.0:
 		return
 	if parked["body"].global_position.distance_to(player.global_position) > 2.6:
-		toast("Транспорт далеко. Подойди ближе.", 1.5)
+		toast(Game.loc("Транспорт далеко. Подойди ближе."), 1.5)
 		return
 	if parked["locked"]:
 		parked["locked"] = false
@@ -210,11 +210,11 @@ func toggle_lock() -> void:
 	if parked.is_empty() or parked["body"].global_position.distance_to(player.global_position) > 3.0:
 		return
 	if Game.upgrade_level("lock") == 0:
-		toast("Замка нет. Купи в мастерской (40 монет).", 2.0)
+		toast(Game.loc("Замка нет. Купи в мастерской (40 монет)."), 2.0)
 		return
 	parked["locked"] = not parked["locked"]
 	Sfx.play("lock")
-	toast("Транспорт пристёгнут 🔒" if parked["locked"] else "Замок снят", 1.4)
+	toast(Game.loc("Транспорт пристёгнут 🔒") if parked["locked"] else Game.loc("Замок снят"), 1.4)
 
 
 func on_fall() -> void:
@@ -231,10 +231,10 @@ func drain_battery(dist: float) -> void:
 	battery = max(0.0, battery - dist * rate / cap)
 	var t: String = Game.veh(player.vehicle_kind)["title"]
 	if battery < 15.0:
-		player.hint("battery", "Батарея садится (%s)! Зарядная станция — у кафе курьеров." % t)
+		player.hint("battery", Game.loc("Батарея садится (%s)! Зарядная станция — у кафе курьеров.") % t)
 	if battery <= 0.0:
-		player.hint("battery0", ("Электровелосипед разряжен — крути педали сам." if player.vehicle_kind == "ebike" else
-			"Транспорт разряжен. Толкай до зарядки или используй павербанк (X)."), 12.0)
+		player.hint("battery0", (Game.loc("Электровелосипед разряжен — крути педали сам.") if player.vehicle_kind == "ebike" else
+			Game.loc("Транспорт разряжен. Толкай до зарядки или используй павербанк (X).")), 12.0)
 
 
 func vehicle_stolen(node: Node3D) -> void:
@@ -243,19 +243,19 @@ func vehicle_stolen(node: Node3D) -> void:
 		body.remove_child(node)
 		body.queue_free()
 		parked = {}
-	banner("Угон!", "Вор уезжает на твоём транспорте! Догони его, пока не скрылся!")
+	banner(Game.loc("Угон!"), Game.loc("Вор уезжает на твоём транспорте! Догони его, пока не скрылся!"))
 	Sfx.play("whistle", 0.6)
 
 
 func vehicle_returned(node: Node3D, kind: String, caught: bool, pos: Vector3) -> void:
 	if caught:
 		park_vehicle(kind, node, pos, 0.0)
-		banner("Пойман!", "Вор бросил транспорт и убежал. Купи замок, чтобы такого не было (L — пристегнуть).")
+		banner(Game.loc("Пойман!"), Game.loc("Вор бросил транспорт и убежал. Купи замок, чтобы такого не было (L — пристегнуть)."))
 	else:
 		var g = _marker("MARK_shop_garage")
 		park_vehicle(kind, node, g + Vector3(2.5, 0, 1.5), 0.0)
 		Game.spend(25.0)
-		banner("Транспорт нашёлся", "Полиция вернула его в мастерскую. Штрафстоянка −25 монет.")
+		banner(Game.loc("Транспорт нашёлся"), Game.loc("Полиция вернула его в мастерскую. Штрафстоянка −25 монет."))
 
 
 func _marker(name: String) -> Vector3:
@@ -275,16 +275,16 @@ func _build_interactables() -> void:
 		var r: Dictionary = Game.orders_data["restaurants"][k]
 		var rest: String = k
 		interactables.append({"pos": _v(r["pickup"]), "r": 2.4, "kind": "counter",
-			"label": func(): return "Забрать заказ — " + r["name"] if not orders.for_restaurant(rest).is_empty() else "",
+			"label": func(): return Game.loc("Забрать заказ — ") + r["name"] if not orders.for_restaurant(rest).is_empty() else "",
 			"cb": func(): _counter(rest)})
 	for d in Game.orders_data["doors"]:
 		var door: Dictionary = d
 		interactables.append({"pos": _v(door["pos"]), "r": 2.2, "kind": "door",
-			"label": func(): return ("Доставить: " + door["label"]) if not _orders_for_door(door).is_empty() else "",
+			"label": func(): return (Game.loc("Доставить: ") + door["label"]) if not _orders_for_door(door).is_empty() else "",
 			"cb": func(): _door(door)})
 	if people.mentor:
 		interactables.append({"pos": people.mentor.position, "r": 2.8, "kind": "mentor",
-			"label": func(): return "Поговорить с Михалычем", "cb": func(): story.talk_mentor()})
+			"label": func(): return Game.loc("Поговорить с Михалычем"), "cb": func(): story.talk_mentor()})
 	for e in Game.layout.get("district", {}).get("exits", []):
 		var ex: Dictionary = e
 		var a: Vector3 = _v(ex["rect"][0])
@@ -297,18 +297,18 @@ func _build_interactables() -> void:
 			"label": func(): return story.dream_label(), "cb": func(): story.dream_action()})
 	for m in _markers("MARK_charger"):
 		interactables.append({"pos": _v(m["pos"]), "r": 2.6, "kind": "charger",
-			"label": func(): return ("Зарядить %s (%d%%)" % [Game.veh(current_vehicle())["title"], int(battery)]) if _scooter_near(_v(m["pos"])) else "",
+			"label": func(): return (Game.loc("Зарядить %s (%d%%)") % [Game.veh(current_vehicle())["title"], int(battery)]) if _scooter_near(_v(m["pos"])) else "",
 			"cb": func(): _start_charge(_v(m["pos"]))})
 	interactables.append({"pos": _marker("MARK_shop_garage"), "r": 2.8, "kind": "garage",
-		"label": func(): return "Мастерская: транспорт, улучшения, внешность", "cb": func(): screens.open_garage()})
+		"label": func(): return Game.loc("Мастерская: транспорт, улучшения, внешность"), "cb": func(): screens.open_garage()})
 	interactables.append({"pos": _marker("MARK_shop_kiosk"), "r": 2.6, "kind": "kiosk",
-		"label": func(): return "Ларёк: перекус, энергетик, павербанк", "cb": func(): screens.open_kiosk()})
+		"label": func(): return Game.loc("Ларёк: перекус, энергетик, павербанк"), "cb": func(): screens.open_kiosk()})
 	interactables.append({"pos": _marker("MARK_shop_cafe"), "r": 2.6, "kind": "cafe",
-		"label": func(): return "Кафе курьеров: кофе, зарядка телефона", "cb": func(): screens.open_cafe()})
+		"label": func(): return Game.loc("Кафе курьеров: кофе, зарядка телефона"), "cb": func(): screens.open_cafe()})
 	for m in _markers("INT_bench"):
 		var bp = _v(m["pos"])
 		interactables.append({"pos": bp, "r": 1.8, "kind": "bench",
-			"label": func(): return "Посидеть на скамейке (отдых)" if not player.riding() else "", "cb": func(): _sit(bp, float(m["yaw"]))})
+			"label": func(): return Game.loc("Посидеть на скамейке (отдых)") if not player.riding() else "", "cb": func(): _sit(bp, float(m["yaw"]))})
 
 
 func _orders_for_door(door: Dictionary) -> Array:
@@ -346,7 +346,7 @@ func _process(delta: float) -> void:
 			battery = min(100.0, battery + 9.0 * delta)
 			if battery >= 100.0:
 				charging = false
-				toast("Заряжено на 100%!", 1.5)
+				toast(Game.loc("Заряжено на 100%!"), 1.5)
 	_gps_t -= delta
 	if _gps_t <= 0.0:
 		_gps_t = 0.7
@@ -361,7 +361,7 @@ func _process(delta: float) -> void:
 	var r = float(Game.state["rating"])
 	if r < 3.0 and not warned_rating:
 		warned_rating = true
-		banner("Предупреждение", "Рейтинг ниже 3,0! Ещё немного — и приложение заблокирует аккаунт.")
+		banner(Game.loc("Предупреждение"), Game.loc("Рейтинг ниже 3,0! Ещё немного — и приложение заблокирует аккаунт."))
 	if r < 2.5 and not shift_ending:
 		shift_ending = true
 		screens.open_blocked()
@@ -401,7 +401,7 @@ func _update_focus() -> void:
 			best["text"] = lbl
 	if best.is_empty() and not parked.is_empty() and not player.riding():
 		if parked["body"].global_position.distance_to(pp) < 2.6:
-			best = {"kind": "vehicle", "text": ("Сесть %s (F)" % Game.veh(parked["kind"])["on"]) + ("  ·  L — снять замок" if parked["locked"] else ("  ·  L — пристегнуть" if Game.upgrade_level("lock") > 0 else "")), "cb": func(): mount_parked()}
+			best = {"kind": "vehicle", "text": (Game.loc("Сесть %s (F)") % Game.veh(parked["kind"])["on"]) + (Game.loc("  ·  L — снять замок") if parked["locked"] else (Game.loc("  ·  L — пристегнуть") if Game.upgrade_level("lock") > 0 else "")), "cb": func(): mount_parked()}
 	focus = best
 
 
@@ -469,7 +469,7 @@ func ui_phone_open() -> bool:
 
 func open_phone() -> void:
 	if player.phone <= 0.0:
-		toast("Телефон сел! Павербанк (X) или зарядка в кафе.", 2.0)
+		toast(Game.loc("Телефон сел! Павербанк (X) или зарядка в кафе."), 2.0)
 		return
 	Sfx.play("phone_open")
 	screens.open_phone()
@@ -488,8 +488,8 @@ func banner(title: String, text: String) -> void:
 
 
 func dialog(who: String, text: String, options: Array) -> void:
-	screens.open_dialog(who, text, options)
-	if who.begins_with(Story.MENTOR):
+	screens.open_dialog(Game.loc(who), text, options)
+	if who.begins_with(Story.MENTOR) or who.begins_with(Game.loc(Story.MENTOR)):
 		Sfx.say("mikhalych", text)
 
 
@@ -536,9 +536,9 @@ func _door(door: Dictionary) -> void:
 	var pin: Dictionary = o["flags"].get("pin_door", {})
 	if not pin.is_empty() and pin["id"] == door["id"]:
 		Sfx.play("intercom")
-		dialog("Домофон", "— Алло? Какой ещё заказ? Мы ничего не заказывали! (Похоже, метка в приложении стоит не там.)", [
-			["Позвонить клиенту" if Game.is_tv else "Позвонить клиенту (C)", func(): call_customer()],
-			["Ой, извините", func(): pass],
+		dialog(Game.loc("Домофон"), Game.loc("— Алло? Какой ещё заказ? Мы ничего не заказывали! (Похоже, метка в приложении стоит не там.)"), [
+			[Game.loc("Позвонить клиенту") if Game.is_tv else Game.loc("Позвонить клиенту (C)"), func(): call_customer()],
+			[Game.loc("Ой, извините"), func(): pass],
 		])
 		return
 	if door.get("kind", "house") == "park":
@@ -550,7 +550,7 @@ func _door(door: Dictionary) -> void:
 func call_customer() -> void:
 	var tgt = orders.gps_target()
 	if tgt.is_empty() or tgt["kind"] != "door":
-		toast("Звонить пока некому — сначала забери заказ.", 1.6)
+		toast(Game.loc("Звонить пока некому — сначала забери заказ."), 1.6)
 		return
 	var o: Dictionary = tgt["order"]
 	o["flags"]["called"] = true
@@ -559,30 +559,30 @@ func call_customer() -> void:
 	var pin: Dictionary = o["flags"].get("pin_door", {})
 	if not pin.is_empty():
 		o["flags"].erase("pin_door")
-		dialog(cust.get("name", "Клиент"), "— Ой, метка съехала! Я в доме %d, подъезд %d. Жду!" % [int(o["door"]["number"]), int(o["door"]["entrance"])], [["Еду!", func(): refresh_gps()]])
+		dialog(cust.get("name", Game.loc("Клиент")), Game.loc("— Ой, метка съехала! Я в доме %d, подъезд %d. Жду!") % [int(o["door"]["number"]), int(o["door"]["entrance"])], [[Game.loc("Еду!"), func(): refresh_gps()]])
 		return
 	if o["flags"].get("no_answer") and not o["flags"].get("answered"):
 		if randf() < 0.5:
-			toast("Гудки... клиент не отвечает. Попробуй ещё раз или подожди у двери.", 2.5)
+			toast(Game.loc("Гудки... клиент не отвечает. Попробуй ещё раз или подожди у двери."), 2.5)
 			return
 		o["flags"]["answered"] = true
 	var t: String = cust.get("trait", "polite")
-	var line = "— Да-да, я дома! Звоните в домофон."
+	var line = Game.loc("— Да-да, я дома! Звоните в домофон.")
 	if t == "no_call":
-		line = "— Я же просил не звонить!.. Ладно, жду."
+		line = Game.loc("— Я же просил не звонить!.. Ладно, жду.")
 	elif t == "leave_at_door":
-		line = "— Оставьте, пожалуйста, у двери. Спасибо!"
+		line = Game.loc("— Оставьте, пожалуйста, у двери. Спасибо!")
 	if o["flags"].get("intercom"):
 		o["flags"]["intercom_fixed"] = true
-		line = "— Домофон сломан, сейчас открою дверь подъезда!"
-	dialog(cust.get("name", "Клиент"), line, [["Понял", func(): pass]])
+		line = Game.loc("— Домофон сломан, сейчас открою дверь подъезда!")
+	dialog(cust.get("name", Game.loc("Клиент")), line, [[Game.loc("Понял"), func(): pass]])
 
 
 # ---------------------------------------------------------------- misc interactions
 func _start_charge(_p: Vector3) -> void:
 	charging = true
 	Sfx.play("ui")
-	toast("Зарядка... стой рядом со станцией (+9%/с).", 2.0)
+	toast(Game.loc("Зарядка... стой рядом со станцией (+9%/с)."), 2.0)
 
 
 func _sit(p: Vector3, yaw: float) -> void:
@@ -592,7 +592,7 @@ func _sit(p: Vector3, yaw: float) -> void:
 	player.busy = 4.0
 	var tw = create_tween()
 	tw.tween_property(player, "stamina", 100.0, 4.0)
-	toast("Курьер отдыхает...", 2.0)
+	toast(Game.loc("Курьер отдыхает..."), 2.0)
 
 
 # ---------------------------------------------------------------- GPS
@@ -649,11 +649,11 @@ func refresh_gps() -> void:
 func _update_gps() -> void:
 	gps_target = orders.gps_target()
 	if gps_target.is_empty() and story.step() in [0, 4] and people.mentor:
-		gps_target = {"pos": people.mentor.position, "label": "Михалыч", "kind": "mentor"}
+		gps_target = {"pos": people.mentor.position, "label": Game.loc("Михалыч"), "kind": "mentor"}
 	if gps_target.is_empty():
 		gps_target = story.guide_target()
 	if not gps_target.is_empty() and gps_target.get("kind") == "door" and gps_target["order"]["flags"].get("no_gps"):
-		player.hint("no_gps", "GPS не знает этот корпус! Ищи большой номер на стене дома.", 20.0)
+		player.hint("no_gps", Game.loc("GPS не знает этот корпус! Ищи большой номер на стене дома."), 20.0)
 		gps_target = {}
 	var im: ImmediateMesh = gps_line.mesh
 	im.clear_surfaces()
@@ -714,7 +714,7 @@ func _on_hour(h: int) -> void:
 	story.on_hour(h)
 	Sfx.play_music(_music_for_hour(h))
 	if h == 22:
-		toast("Скоро конец смены (23:00). Доставь, что успеешь!", 3.0)
+		toast(Game.loc("Скоро конец смены (23:00). Доставь, что успеешь!"), 3.0)
 
 
 func _on_shift_over() -> void:
@@ -722,7 +722,7 @@ func _on_shift_over() -> void:
 		return
 	shift_ending = true
 	for o in orders.active.duplicate():
-		orders.cancel(o, "смена закончилась")
+		orders.cancel(o, Game.loc("смена закончилась"))
 	screens.open_summary()
 
 
@@ -736,7 +736,7 @@ func current_vehicle() -> String:
 
 func swap_vehicle(kind: String) -> void:
 	if kind == current_vehicle():
-		toast("Ты и так на нём.", 1.2)
+		toast(Game.loc("Ты и так на нём."), 1.2)
 		return
 	var old = current_vehicle()
 	if old != "" and Game.is_electric(old):
@@ -753,13 +753,13 @@ func swap_vehicle(kind: String) -> void:
 	park_vehicle(kind, Vehicles.make(kind), g + off, 0.0)
 	Game.state["vehicle"] = kind
 	battery = Game.charge_of(kind)
-	toast("Механик выкатил %s к мастерской. Садись: F." % Game.veh(kind)["title"], 2.5)
+	toast(Game.loc("Механик выкатил %s к мастерской. Садись: F.") % Game.veh(kind)["title"], 2.5)
 
 
 func on_bought(id: String) -> void:
-	if Game.SHOP[id]["kind"] == "vehicle":
+	if Game.ui_shop[id]["kind"] == "vehicle":
 		Game.set_charge(id, 100.0)
-		toast("%s теперь твой! Возьми его во вкладке «Транспорт»." % Game.SHOP[id]["name"], 3.0)
+		toast(Game.loc("%s теперь твой! Возьми его во вкладке «Транспорт».") % Game.ui_shop[id]["name"], 3.0)
 	if player.riding():
 		Vehicles.apply_upgrades(player.vehicle_model, player.vehicle_kind)
 	elif not parked.is_empty():
@@ -783,28 +783,28 @@ func spawn_customer(o: Dictionary, res: Dictionary) -> void:
 func _exit_label(ex: Dictionary) -> String:
 	var to: String = ex["to"]
 	if not Game.unlocked(to):
-		return "%s: закрыто, ремонт (откроется в главе %d)" % [ex["label"], 3 if to == "city" else 4]
-	return "%s — ехать в %s" % [ex["label"], Game.DISTRICTS[to]["short"]]
+		return Game.loc("%s: закрыто, ремонт (откроется в главе %d)") % [ex["label"], 3 if to == "city" else 4]
+	return Game.loc("%s — ехать в %s") % [ex["label"], Game.ui_districts[to]["short"]]
 
 
 func _exit(ex: Dictionary) -> void:
 	var to: String = ex["to"]
 	if not Game.unlocked(to):
-		toast("Дорога закрыта на ремонт. Михалыч позвонит, когда откроют.", 2.5)
+		toast(Game.loc("Дорога закрыта на ремонт. Михалыч позвонит, когда откроют."), 2.5)
 		return
 	var n = orders.active.size()
-	var text = "Поехать в %s? Время смены идёт дальше." % Game.district_title(to)
+	var text = Game.loc("Поехать в %s? Время смены идёт дальше.") % Game.district_title(to)
 	if n > 0:
-		text = "У тебя %d активн. заказ(ов). В другом районе их не доставить — они отменятся, рейтинг упадёт. Всё равно ехать в %s?" % [n, Game.district_title(to)]
-	dialog("Навигатор", text, [
-		["Поехать", func(): travel_to(to)],
-		["Остаться", func(): pass],
+		text = Game.loc("У тебя %d активн. заказ(ов). В другом районе их не доставить — они отменятся, рейтинг упадёт. Всё равно ехать в %s?") % [n, Game.district_title(to)]
+	dialog(Game.loc("Навигатор"), text, [
+		[Game.loc("Поехать"), func(): travel_to(to)],
+		[Game.loc("Остаться"), func(): pass],
 	])
 
 
 func travel_to(to: String) -> void:
 	for o in orders.active.duplicate():
-		orders.cancel(o, "переезд в другой район")
+		orders.cancel(o, Game.loc("переезд в другой район"))
 	if player.riding():
 		Game.state["vehicle"] = player.vehicle_kind
 	elif not parked.is_empty():
@@ -830,7 +830,7 @@ func _tow_check(delta: float) -> void:
 	if not inside:
 		parked["tow"] = 0.0
 		return
-	player.hint("no_parking", "Красная разметка у башни — парковка запрещена! Эвакуатор не дремлет.", 30.0)
+	player.hint("no_parking", Game.loc("Красная разметка у башни — парковка запрещена! Эвакуатор не дремлет."), 30.0)
 	if p.distance_to(player.global_position) < 6.0:
 		return
 	parked["tow"] = float(parked.get("tow", 0.0)) + delta
@@ -845,7 +845,7 @@ func _tow_check(delta: float) -> void:
 		park_vehicle(kind, node, g + Vector3(2.5, 0, 1.5), 0.0)
 		Game.spend(15.0)
 		Game.state["stats"]["fines"] = float(Game.state["stats"].get("fines", 0.0)) + 15.0
-		banner("Эвакуатор!", "Транспорт стоял на красной разметке у входа в башню. Штраф 15 монет, забирай у мастерской.")
+		banner(Game.loc("Эвакуатор!"), Game.loc("Транспорт стоял на красной разметке у входа в башню. Штраф 15 монет, забирай у мастерской."))
 		Sfx.play("whistle", 0.5)
 
 

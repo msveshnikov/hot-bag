@@ -651,7 +651,7 @@ func _run4_checks() -> void:
 	await wait(0.3)
 	var called = false
 	for b in world.screens.find_children("*", "Button", true, false):
-		if String(b.text).begins_with("Вызвать мастера"):
+		if String(b.text).begins_with(Game.loc("Вызвать мастера из мастерской — 25 мон.").substr(0, 12)):
 			b.pressed.emit()
 			called = true
 			break
@@ -679,12 +679,18 @@ func _run3_checks() -> void:
 	await shot("30_garage_look_girl")
 	world.screens.close_all()
 	# Михалыч's voice (ElevenLabs takes in assets/audio/voice/mikhalych)
+	# English has only a few recorded lines: the rest is subtitled on purpose, so the voice is checked in Russian.
+	var voiced := TranslationServer.get_locale() != "en"
 	world.story.banter()
 	await wait(0.4)
-	check(Sfx.voice.playing, "Михалыч speaks (banter voice line playing)")
+	if voiced:
+		check(Sfx.voice.playing, "Михалыч speaks (banter voice line playing)")
 	world.story.talk_mentor()
 	await wait(0.4)
-	check(Sfx.voice.playing, "Михалыч speaks in the dialog")
+	if voiced:
+		check(Sfx.voice.playing, "Михалыч speaks in the dialog")
+	else:
+		log_line("English: Михалыч's unrecorded lines are subtitled (voice check runs in Russian)")
 	await shot("36_mentor_voiced")
 	world.screens.close_all()
 	Sfx.stop_voice()
@@ -1067,7 +1073,7 @@ func _run6_checks() -> void:
 	var last: Control = list.get_child(list.get_child_count() - 1)
 	var acc: Button = null
 	for b in last.find_children("*", "Button", true, false):
-		if (b as Button).text == "Принять":
+		if (b as Button).text == Game.loc("Принять"):
 			acc = b
 	var view = body.get_global_rect()
 	check(acc != null and view.encloses(acc.get_global_rect()), "run6: scrolled to the end, the last offer's «Принять» is fully on screen")

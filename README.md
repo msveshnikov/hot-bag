@@ -189,3 +189,9 @@ Windows `.ico`; PWA 144/180/512). Пути прописаны в `export_presets
   (`title`, `exits` — зоны выезда с `to`, `entries` — точки появления по району, откуда приехал, `zones` — красные
   зоны «нет парковки»). В `orders.doors`: `kind` (house / panel / tower), `lift`, `corpus`, `plate_text`, `guard`;
   `orders.bignums` — большие номера на стенах. В `population`: `guards`, `mentor` = null вне Старого города.
+
+### English localization
+
+Open **Настройки → Language / Язык → English → Готово** on the title screen. To go back, choose **Settings → Language / Язык → Русский → Done**. The language is stored separately from your saved game. For a test run, add `-- --language en` to the Godot command line. Existing Cyrillic environmental art is unchanged.
+
+The Russian source strings remain the fallback; English catalogues live in `assets/locale/`. English mentor clips can be added under `assets/audio/voice/mikhalych_en/` with the same letter-only key convention as the Russian dialogue. Unrecorded English lines remain subtitled rather than playing a Russian clip. Suno draft scripts are in `tools/hotbag_suno_en.md`.

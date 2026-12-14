@@ -26,7 +26,7 @@ def key(text):
 
 def fill(lit, tail):
     """Fill %d/%s/%.1f using the expression after the literal (`% X` or `% [X, Y]`)."""
-    m = re.match(r'\s*%\s*(\[[^\]]*\]|[A-Za-z_.]+(?:\([^)]*\))?)', tail)
+    m = re.match(r'\)?\s*%\s*(\[[^\]]*\]|[A-Za-z_.]+(?:\([^)]*\))?)', tail)
     args = []
     if m:
         a = m.group(1).strip("[]")
@@ -48,7 +48,7 @@ def fill(lit, tail):
 def collect():
     src = open(STORY, encoding="utf-8").read()
     lines = []
-    for rx in (r'dialog\(MENTOR[^,]*,\s*' + LIT, r'mentor_call\(\s*' + LIT):
+    for rx in (r'dialog\(MENTOR[^,]*,\s*(?:Game\.loc\()?' + LIT, r'mentor_call\(\s*(?:Game\.loc\()?' + LIT):
         for m in re.finditer(rx, src):
             lines.append(fill(m.group(1), src[m.end():m.end() + 200]))
     # tips and t = "..." inside talk_mentor
@@ -59,7 +59,7 @@ def collect():
     ban = src[src.index("const BANTER = ["):src.index("var world: Node")]
     for m in re.finditer(LIT, ban):
         lines.append(m.group(1))
-    for m in re.finditer(r'\bt = ' + LIT, body):
+    for m in re.finditer(r'\bt = (?:Game\.loc\()?' + LIT, body):
         lines.append(fill(m.group(1), body[m.end():m.end() + 200]))
     out, seen = [], set()
     for t in lines:

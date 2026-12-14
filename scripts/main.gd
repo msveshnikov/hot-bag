@@ -64,7 +64,7 @@ func _start_game() -> void:
 	bag.custom_minimum_size = Vector2(130, 150)
 	UiKit.place(bag, Control.PRESET_CENTER, Vector2(-65, -170))
 	load_l.add_child(bag)
-	var l = UiKit.hud_label("Едем: %s…" % Game.district_title(), 52)
+	var l = UiKit.hud_label(Game.loc("Едем: %s…") % Game.district_title(), 52)
 	l.add_theme_font_override("font", UiKit.font(800))
 	l.add_theme_constant_override("outline_size", 14)
 	l.custom_minimum_size = Vector2(1000, 0)

@@ -379,7 +379,7 @@ func _guard_inside(delta: float) -> void:
 		global_position = last_out + Vector3(0, 0.15, 0)
 		velocity = Vector3.ZERO
 		speed = 0.0
-		hint("inside", "В дома заходить нельзя — только через подъезд (E у двери).", 10.0)
+		hint("inside", Game.loc("В дома заходить нельзя — только через подъезд (E у двери)."), 10.0)
 	elif is_on_floor():
 		last_out = global_position
 	# wedged: pushing for over a second, not moving, and the body sits inside a wall / the parked vehicle
@@ -477,7 +477,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < float(Game.layout.get("kill_y", -8.0)):
 		global_position = last_safe + Vector3(0, 0.5, 0)
 		velocity = Vector3.ZERO
-		world.toast("Ой! Курьер выбрался на берег. Еда немного промокла.", 3.0)
+		world.toast(Game.loc("Ой! Курьер выбрался на берег. Еда немного промокла."), 3.0)
 		world.orders.damage_food(15.0, "water")
 	elif is_on_floor() and surface in ["c", "s", "a", "p", "z", "b", "g"]:
 		last_safe = global_position
@@ -542,11 +542,11 @@ func _ride(delta: float, ax: float, ay: float) -> void:
 			speed = 0.0
 			match sa:
 				"t":
-					hint("stairs", "По лестнице на этом не проехать. Слезь (F) или найди объезд.")
+					hint("stairs", Game.loc("По лестнице на этом не проехать. Слезь (F) или найди объезд."))
 				"s":
-					hint("ban_s", "Электромобиль — только по проезжей части. Припаркуйся у тротуара (F) и дойди пешком.")
+					hint("ban_s", Game.loc("Электромобиль — только по проезжей части. Припаркуйся у тротуара (F) и дойди пешком."))
 				_:
-					hint("ban_p", "В парк и на пешеходные дорожки на моторе нельзя. Оставь транспорт (F) и иди пешком.")
+					hint("ban_p", Game.loc("В парк и на пешеходные дорожки на моторе нельзя. Оставь транспорт (F) и иди пешком."))
 	var turn_rate: float = lerp(2.6, 1.25, clamp(abs(speed) / 9.0, 0.0, 1.0)) * (0.8 if mode == Mode.CAR else 1.0)
 	steer = move_toward(steer, -ax, 5.0 * delta)
 	if abs(speed) > 0.2:
@@ -609,7 +609,7 @@ func _crash(impact: float) -> void:
 	if impact > 6.5:
 		fall(2.5)
 	else:
-		world.toast("Бум! Аккуратнее — еда в сумке!", 1.6)
+		world.toast(Game.loc("Бум! Аккуратнее — еда в сумке!"), 1.6)
 
 
 func _stats(delta: float) -> void:
@@ -621,7 +621,7 @@ func _stats(delta: float) -> void:
 		stamina = min(100.0, stamina + (6.0 if speed < 0.5 else 2.5) * delta)
 	if world.daynight.snow > 0.3 and mode != Mode.CAR and not Game.has_gear("warm_gloves"):
 		stamina = max(0.0, stamina - 0.35 * delta)
-		hint("cold", "Брр, холодно! Тёплые перчатки и шапка — в мастерской (вкладка «Экипировка»).", 60.0)
+		hint("cold", Game.loc("Брр, холодно! Тёплые перчатки и шапка — в мастерской (вкладка «Экипировка»)."), 60.0)
 	if world.daynight.rain > 0.5 and mode != Mode.CAR and not Game.has_gear("raincoat"):
 		wet = min(100.0, wet + 2.0 * delta)
 		stamina = max(0.0, stamina - 0.4 * delta)
@@ -629,11 +629,11 @@ func _stats(delta: float) -> void:
 		wet = max(0.0, wet - 3.0 * delta)
 	phone = max(0.0, phone - delta * 0.028)
 	if stamina < 12.0:
-		hint("tired", "Курьер выдохся! Перекус, кофе или скамейка (E).")
+		hint("tired", Game.loc("Курьер выдохся! Перекус, кофе или скамейка (E)."))
 	if hunger > 80.0:
-		hint("hungry", "Желудок урчит. Купи перекус в ларьке или используй из сумки (X).")
+		hint("hungry", Game.loc("Желудок урчит. Купи перекус в ларьке или используй из сумки (X)."))
 	if phone < 15.0:
-		hint("phone", "Телефон садится! Павербанк (X) или зарядка в кафе.")
+		hint("phone", Game.loc("Телефон садится! Павербанк (X) или зарядка в кафе."))
 	on_sidewalk = surface == "s" and mode != Mode.FOOT and speed > 3.0
 
 

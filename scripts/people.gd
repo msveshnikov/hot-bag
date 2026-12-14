@@ -177,20 +177,20 @@ func _police(delta: float, pp: Vector3) -> void:
 			continue
 		var reason = ""
 		if world.player.on_sidewalk:
-			reason = "езда по тротуару"
+			reason = Game.loc("езда по тротуару")
 		elif world.traffic.player_runs_red():
-			reason = "проезд на красный"
+			reason = Game.loc("проезд на красный")
 		elif world.daynight.is_dark() and world.player.mode == Player.Mode.SCOOTER and Game.upgrade_level("headlight") == 0 and abs(world.player.speed) > 3.0:
-			reason = "езда ночью без фары"
+			reason = Game.loc("езда ночью без фары")
 		if reason != "":
 			fine_cd = 25.0
-			var amount = 10.0 if reason != "проезд на красный" else 18.0
+			var amount = 10.0 if reason != Game.loc("проезд на красный") else 18.0
 			Game.spend(amount)
 			Game.state["stats"]["fines"] += amount
 			Sfx.play("whistle")
 			Chars.play(node, "whistle")
 			node.look_at(Vector3(pp.x, node.position.y, pp.z), Vector3.UP, true)
-			world.banner("Штраф −%d" % int(amount), "Полиция: %s. Соблюдай правила рядом с постом!" % reason)
+			world.banner(Game.loc("Штраф −%d") % int(amount), Game.loc("Полиция: %s. Соблюдай правила рядом с постом!") % reason)
 
 
 # ---------------------------------------------------------------- rivals

@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 		if o["expires"] <= 0.0:
 			offers.erase(o)
 			if world.events.rivals_active():
-				world.toast("Заказ «%s» перехватил курьер «Молнии»!" % o["item"][1], 2.5)
+				world.toast(Game.loc("Заказ «%s» перехватил курьер «Молнии»!") % o["item"][1], 2.5)
 			changed.emit()
 	for o in active:
 		o["elapsed"] += delta
@@ -103,7 +103,7 @@ func make_offer(rest = "", door_id = "", regular = "") -> Dictionary:
 	if cust.is_empty():
 		var traits = ["polite", "polite", "polite", "capricious", "no_call", "leave_at_door"]
 		var models = ["office", "student", "mom", "grandma", "tourist", "oldman"]
-		var names = ["Анна", "Игорь", "Света", "Пётр", "Лиза", "Марк", "Оля", "Денис", "Вера", "Тимур", "Ника", "Гоша"]
+		var names = [Game.loc("Анна"), Game.loc("Игорь"), Game.loc("Света"), Game.loc("Пётр"), Game.loc("Лиза"), Game.loc("Марк"), Game.loc("Оля"), Game.loc("Денис"), Game.loc("Вера"), Game.loc("Тимур"), Game.loc("Ника"), Game.loc("Гоша")]
 		var t: String = traits[rs.randi() % traits.size()]
 		cust = {"id": "", "name": names[rs.randi() % names.size()], "model": models[rs.randi() % models.size()],
 			"trait": t, "tip": rs.randf_range(0.2, 0.7), "lines": data["random_lines"][t]}
@@ -144,18 +144,18 @@ func make_offer(rest = "", door_id = "", regular = "") -> Dictionary:
 func _risk(item: Array, dist: float) -> String:
 	var k: String = item[2]
 	if k in ["fragile", "frozen", "drink_hot"] or dist > 160.0:
-		return "высокий"
+		return Game.loc("высокий")
 	if k in ["drink", "cold"] or dist > 100.0:
-		return "средний"
-	return "низкий"
+		return Game.loc("средний")
+	return Game.loc("низкий")
 
 
 func accept(o: Dictionary) -> bool:
 	if active.size() >= capacity():
-		world.toast("Сумка занята! Сначала доставь текущий заказ%s." % ("" if Game.upgrade_level("rack") > 0 else " (багажник даёт +1 место)"), 2.5)
+		world.toast(Game.loc("Сумка занята! Сначала доставь текущий заказ%s.") % ("" if Game.upgrade_level("rack") > 0 else Game.loc(" (багажник даёт +1 место)")), 2.5)
 		return false
 	if o.get("needs", "") == "rack" and Game.upgrade_level("rack") == 0:
-		world.toast("Без багажника этот заказ не увезти. Купи в мастерской.", 2.5)
+		world.toast(Game.loc("Без багажника этот заказ не увезти. Купи в мастерской."), 2.5)
 		return false
 	offers.erase(o)
 	o["state"] = "to_restaurant"
@@ -179,7 +179,7 @@ func cancel(o: Dictionary, reason = "Отменён") -> void:
 	Game.add_rating(3.0)
 	streak = 0
 	day_log.append({"name": o["item"][1], "pay": 0.0, "stars": 0, "late": false, "note": reason})
-	world.toast("Заказ отменён: %s. Рейтинг немного упал." % reason, 3.0)
+	world.toast(Game.loc("Заказ отменён: %s. Рейтинг немного упал.") % Game.loc(reason), 3.0)
 	if o["state"] != "to_restaurant":
 		world.player.carrying = _any_carried()
 	changed.emit()
@@ -208,7 +208,7 @@ func pickup(o: Dictionary) -> void:
 	o["temp"] = 100.0
 	world.player.carrying = true
 	Sfx.play("pickup")
-	world.toast("Заказ в сумке: %s. Вези к клиенту!" % o["item"][1], 2.2)
+	world.toast(Game.loc("Заказ в сумке: %s. Вези к клиенту!") % o["item"][1], 2.2)
 	world.story.on_pickup(o)
 	world.events.on_pickup(o)
 	changed.emit()
@@ -245,7 +245,7 @@ func damage_food(amount: float, reason = "") -> void:
 			mult = 2.0 * (0.5 if Game.has_gear("soft_bag") else 1.0)
 		o["condition"] = max(0.0, o["condition"] - amount * mult)
 		if reason in ["crash", "brake"] and o["condition"] < 60.0:
-			world.player.hint("spilled", "Ой-ой, в сумке что-то перевернулось! Тормози плавнее.", 8.0)
+			world.player.hint("spilled", Game.loc("Ой-ой, в сумке что-то перевернулось! Тормози плавнее."), 8.0)
 	changed.emit()
 
 
@@ -253,7 +253,7 @@ func shake_food(amount: float) -> void:
 	for o in active:
 		if o["state"] == "carrying" and o["item"][2] == "fragile":
 			o["condition"] = max(0.0, o["condition"] - amount * (8.0 if not Game.has_gear("soft_bag") else 3.0))
-			world.player.hint("shake", "Торт трясётся на брусчатке! Медленнее или по асфальту.", 15.0)
+			world.player.hint("shake", Game.loc("Торт трясётся на брусчатке! Медленнее или по асфальту."), 15.0)
 
 
 func carried() -> Array:
@@ -312,7 +312,7 @@ func deliver(o: Dictionary, reply: String) -> Dictionary:
 		var sb: Array = rules["streak_bonus"]
 		if streak % int(sb[0]) == 0:
 			bonus = float(sb[1])
-			world.toast("Серия из %d заказов без опозданий! Бонус +%d" % [streak, int(bonus)], 2.5)
+			world.toast(Game.loc("Серия из %d заказов без опозданий! Бонус +%d") % [streak, int(bonus)], 2.5)
 	else:
 		streak = 0
 		Game.state["stats"]["late"] += 1

@@ -130,7 +130,7 @@ func _process(delta: float) -> void:
 				Sfx.play("splash", 0.7)
 				if Game.upgrade_level("mudguards") == 0:
 					world.player.wet = min(100.0, world.player.wet + 15.0)
-					world.player.hint("mud", "Брызги из лужи! Крылья спасли бы куртку.", 20.0)
+					world.player.hint("mud", Game.loc("Брызги из лужи! Крылья спасли бы куртку."), 20.0)
 	for pg in pigeons:
 		var n: Node3D = pg["node"]
 		var d = n.position.distance_to(pp)

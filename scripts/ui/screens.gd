@@ -155,15 +155,15 @@ func open_phone(tab = "") -> void:
 	var v = UiKit.vbox(10)
 	screen.add_child(v)
 	var head = UiKit.hbox(10)
-	var logo = UiKit.label("Хоп!", 40, UiKit.TURQ_D)
+	var logo = UiKit.label(Game.loc("Хоп!"), 40, UiKit.TURQ_D)
 	head.add_child(logo)
 	var sp = Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
-	head.add_child(UiKit.label("рейтинг %.1f · тел. %d%%" % [Game.state["rating"], int(world.player.phone)], 20))
+	head.add_child(UiKit.label(Game.loc("рейтинг %.1f · тел. %d%%") % [Game.state["rating"], int(world.player.phone)], 20))
 	v.add_child(head)
 	var tabs = UiKit.hbox(6)
-	for tb in [["orders", "Заказы"], ["active", "Мои"], ["map", "Карта"], ["profile", "Профиль"]]:
+	for tb in [["orders", Game.loc("Заказы")], ["active", Game.loc("Мои")], ["map", Game.loc("Карта")], ["profile", Game.loc("Профиль")]]:
 		var id: String = tb[0]
 		var b = UiKit.button(tb[1], func(): open_phone(id), 118, UiKit.TURQ if _phone_tab == id else Color("e8dcc4"))
 		b.custom_minimum_size = Vector2(118, 46)
@@ -188,7 +188,7 @@ func open_phone(tab = "") -> void:
 			_phone_map(list)
 		"profile":
 			_phone_profile(list)
-	var close = UiKit.button("Закрыть" if Game.is_tv else "Закрыть (Tab)", func(): close_named("phone"), 520, Color("e8dcc4"))
+	var close = UiKit.button(Game.loc("Закрыть") if Game.is_tv else Game.loc("Закрыть (Tab)"), func(): close_named("phone"), 520, Color("e8dcc4"))
 	v.add_child(close)
 	push("phone", root)
 	if Game.is_tv and focus_text != "":
@@ -224,12 +224,12 @@ const FOOD_ICON = {"pizza": "🍕", "burger": "🍔", "drink": "🥤", "sushi": 
 func _phone_orders(list: VBoxContainer) -> void:
 	var offers: Array = world.orders.offers
 	if world.player.phone <= 0.0:
-		list.add_child(UiKit.label("Телефон разряжен.", 24, UiKit.CORAL, true))
+		list.add_child(UiKit.label(Game.loc("Телефон разряжен."), 24, UiKit.CORAL, true))
 		return
 	if offers.is_empty():
-		list.add_child(UiKit.label("Новых заказов пока нет. Они приходят каждые 10–20 секунд — с уведомлением.", 22, UiKit.INK, true))
+		list.add_child(UiKit.label(Game.loc("Новых заказов пока нет. Они приходят каждые 10–20 секунд — с уведомлением."), 22, UiKit.INK, true))
 		if not world.story.offers_allowed() and world.story.step() == 0:
-			list.add_child(UiKit.label("Сначала поговори с наставником Михалычем.", 22, Color("5d6670"), true))
+			list.add_child(UiKit.label(Game.loc("Сначала поговори с наставником Михалычем."), 22, Color("5d6670"), true))
 	for o in offers:
 		var c = _card(Color("fffdf6") if o.get("quest", "") == "" else Color("fff1c2"))
 		var v: VBoxContainer = c[1]
@@ -238,50 +238,50 @@ func _phone_orders(list: VBoxContainer) -> void:
 		var sp = Control.new()
 		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(sp)
-		row.add_child(UiKit.label("%d мон." % int(round(o["pay"])), 26, Color("c98a00")))
+		row.add_child(UiKit.label(Game.loc("%d мон.") % int(round(o["pay"])), 26, Color("c98a00")))
 		v.add_child(row)
 		v.add_child(UiKit.label("%s  »  %s" % [o["item"][1], o["door"]["label"]], 20, UiKit.INK, true))
-		var info = "%d м · %d:%02d на доставку · этаж %d · риск: %s" % [int(o["dist"]), int(o["limit"]) / 60, int(o["limit"]) % 60, int(o["floor"]), o["risk"]]
+		var info = Game.loc("%d м · %d:%02d на доставку · этаж %d · риск: %s") % [int(o["dist"]), int(o["limit"]) / 60, int(o["limit"]) % 60, int(o["floor"]), o["risk"]]
 		v.add_child(UiKit.label(info, 17, Color("5d6670"), true))
-		var note: String = TRAIT_NOTE.get(o["customer"].get("trait", "polite"), "")
+		var note: String = Game.loc(TRAIT_NOTE.get(o["customer"].get("trait", "polite"), ""))
 		if o["customer"].get("id", "") != "":
-			note = "Постоянный клиент: %s  %s" % [o["customer"]["name"], note]
+			note = Game.loc("Постоянный клиент: %s  %s") % [o["customer"]["name"], note]
 		if o.get("quest", "") != "":
-			note = "КВЕСТ: " + Game.orders_data["quests"][o["quest"]]["title"] + ("  (нужен багажник)" if o.get("needs", "") == "rack" else "")
+			note = Game.loc("КВЕСТ: ") + Game.orders_data["quests"][o["quest"]]["title"] + (Game.loc("  (нужен багажник)") if o.get("needs", "") == "rack" else "")
 		if note != "":
 			v.add_child(UiKit.label(note, 17, UiKit.CORAL, true))
 		if o["expires"] < 900:
-			v.add_child(UiKit.label("Исчезнет через %d с" % int(o["expires"]), 16, Color("8f8a80")))
+			v.add_child(UiKit.label(Game.loc("Исчезнет через %d с") % int(o["expires"]), 16, Color("8f8a80")))
 		var br = UiKit.hbox(8)
 		var od: Dictionary = o
-		br.add_child(UiKit.button("Принять", func():
+		br.add_child(UiKit.button(Game.loc("Принять"), func():
 			if world.orders.accept(od):
 				open_phone("active"), 250, Color("3bd16a")))
-		br.add_child(UiKit.button("Скрыть", func(): world.orders.decline(od); open_phone(), 200, Color("e8dcc4")))
+		br.add_child(UiKit.button(Game.loc("Скрыть"), func(): world.orders.decline(od); open_phone(), 200, Color("e8dcc4")))
 		v.add_child(br)
 		list.add_child(c[0])
 
 
 func _phone_active(list: VBoxContainer) -> void:
 	if world.orders.active.is_empty():
-		list.add_child(UiKit.label("Активных заказов нет. Загляни во вкладку «Заказы».", 22, UiKit.INK, true))
+		list.add_child(UiKit.label(Game.loc("Активных заказов нет. Загляни во вкладку «Заказы»."), 22, UiKit.INK, true))
 	for o in world.orders.active:
 		var c = _card()
 		var v: VBoxContainer = c[1]
 		v.add_child(UiKit.label("%s — %s" % [o["item"][1], o["rest_name"]], 22, UiKit.TURQ_D, true))
-		v.add_child(UiKit.label("Клиент: %s · %s · этаж %d" % [o["customer"].get("name", ""), o["door"]["label"], int(o["floor"])], 19, UiKit.INK, true))
+		v.add_child(UiKit.label(Game.loc("Клиент: %s · %s · этаж %d") % [o["customer"].get("name", ""), o["door"]["label"], int(o["floor"])], 19, UiKit.INK, true))
 		var tl: float = world.orders.time_left(o)
-		var st = {"to_restaurant": "Едь в ресторан", "waiting": "Кухня готовит", "carrying": "Вези клиенту"}.get(o["state"], "")
-		v.add_child(UiKit.label("%s · %s %d:%02d · оплата %d мон." % [st, "осталось" if tl >= 0 else "опоздание", int(abs(tl)) / 60, int(abs(tl)) % 60, int(o["pay"])], 18, Color("5d6670"), true))
-		var note: String = TRAIT_NOTE.get(o["customer"].get("trait", "polite"), "")
+		var st = {"to_restaurant": Game.loc("Едь в ресторан"), "waiting": Game.loc("Кухня готовит"), "carrying": Game.loc("Вези клиенту")}.get(o["state"], "")
+		v.add_child(UiKit.label(Game.loc("%s · %s %d:%02d · оплата %d мон.") % [st, Game.loc("осталось") if tl >= 0 else Game.loc("опоздание"), int(abs(tl)) / 60, int(abs(tl)) % 60, int(o["pay"])], 18, Color("5d6670"), true))
+		var note: String = Game.loc(TRAIT_NOTE.get(o["customer"].get("trait", "polite"), ""))
 		if note != "":
 			v.add_child(UiKit.label(note, 17, UiKit.CORAL))
 		var br = UiKit.hbox(8)
 		var od: Dictionary = o
 		if o["state"] == "carrying":
-			br.add_child(UiKit.button("Позвонить", func(): close_named("phone"); world.call_customer(), 220, UiKit.TURQ))
-		br.add_child(UiKit.button("Отменить", func():
-			world.orders.cancel(od, "отказ курьера")
+			br.add_child(UiKit.button(Game.loc("Позвонить"), func(): close_named("phone"); world.call_customer(), 220, UiKit.TURQ))
+		br.add_child(UiKit.button(Game.loc("Отменить"), func():
+			world.orders.cancel(od, Game.loc("отказ курьера"))
 			open_phone("active"), 200, UiKit.CORAL))
 		v.add_child(br)
 		list.add_child(c[0])
@@ -292,9 +292,9 @@ func _phone_map(list: VBoxContainer) -> void:
 	mp.world = world
 	mp.custom_minimum_size = Vector2(510, 560)
 	list.add_child(mp)
-	var legend = "Зелёная линия — твой маршрут. Красная точка — цель."
+	var legend = Game.loc("Зелёная линия — твой маршрут. Красная точка — цель.")
 	if not world.events.roadblock_nodes.is_empty():
-		legend += " Красный крест — перекрытие: GPS ведёт в объезд."
+		legend += Game.loc(" Красный крест — перекрытие: GPS ведёт в объезд.")
 	list.add_child(UiKit.label(legend, 18, Color("5d6670"), true))
 
 
@@ -302,29 +302,29 @@ func _phone_profile(list: VBoxContainer) -> void:
 	var s: Dictionary = Game.state["stats"]
 	list.add_child(UiKit.label(world.story.chapter_title(), 26, UiKit.TURQ_D, true))
 	list.add_child(UiKit.label(world.story.objective(), 20, UiKit.INK, true))
-	list.add_child(UiKit.label("Рейтинг: %.2f из 5   (ниже 3,0 — предупреждение, ниже 2,5 — блокировка)" % Game.state["rating"], 19, UiKit.INK, true))
+	list.add_child(UiKit.label(Game.loc("Рейтинг: %.2f из 5   (ниже 3,0 — предупреждение, ниже 2,5 — блокировка)") % Game.state["rating"], 19, UiKit.INK, true))
 	var r = Game.rank()
-	list.add_child(UiKit.label("Звание: %s" % Game.rank_title(), 24, UiKit.TURQ_D, true))
+	list.add_child(UiKit.label(Game.loc("Звание: %s") % Game.rank_title(), 24, UiKit.TURQ_D, true))
 	list.add_child(UiKit.bar(Game.rank_progress(), UiKit.SUN, 480, 16))
 	if r < Game.RANKS.size() - 1:
-		list.add_child(UiKit.label("Опыт %d / %d до «%s»: %s" % [int(Game.state.get("xp", 0)), int(Game.RANKS[r + 1]["xp"]), Game.RANKS[r + 1]["title"], Game.RANKS[r + 1]["perk"]], 17, Color("5d6670"), true))
+		list.add_child(UiKit.label(Game.loc("Опыт %d / %d до «%s»: %s") % [int(Game.state.get("xp", 0)), int(Game.ui_ranks[r + 1]["xp"]), Game.ui_ranks[r + 1]["title"], Game.ui_ranks[r + 1]["perk"]], 17, Color("5d6670"), true))
 	else:
-		list.add_child(UiKit.label("Высшее звание! Опыт: %d" % int(Game.state.get("xp", 0)), 17, Color("5d6670"), true))
-	list.add_child(UiKit.label("Доставлено: %d · опозданий: %d · чаевые: %d · штрафы: %d · падения: %d" % [int(s["delivered"]), int(s["late"]), int(s["tips"]), int(s["fines"]), int(s["falls"])], 18, Color("5d6670"), true))
-	list.add_child(UiKit.label("Задания дня", 24, UiKit.TURQ_D))
+		list.add_child(UiKit.label(Game.loc("Высшее звание! Опыт: %d") % int(Game.state.get("xp", 0)), 17, Color("5d6670"), true))
+	list.add_child(UiKit.label(Game.loc("Доставлено: %d · опозданий: %d · чаевые: %d · штрафы: %d · падения: %d") % [int(s["delivered"]), int(s["late"]), int(s["tips"]), int(s["fines"]), int(s["falls"])], 18, Color("5d6670"), true))
+	list.add_child(UiKit.label(Game.loc("Задания дня"), 24, UiKit.TURQ_D))
 	for t in Game.state["daily"]:
-		list.add_child(UiKit.label("%s %s — %d/%d (+%d)" % ["[готово]" if t["done"] else "•", t["text"], min(int(t["have"]), int(t["goal"])), int(t["goal"]), int(t["reward"])], 19, UiKit.INK if not t["done"] else Color("17807b"), true))
-	list.add_child(UiKit.label("Задания недели (неделя %d)" % (world.story.week() + 1), 24, UiKit.TURQ_D))
+		list.add_child(UiKit.label("%s %s — %d/%d (+%d)" % [Game.loc("[готово]") if t["done"] else "•", Game.task_text(t, t in Game.state.get("weekly", [])), min(int(t["have"]), int(t["goal"])), int(t["goal"]), int(t["reward"])], 19, UiKit.INK if not t["done"] else Color("17807b"), true))
+	list.add_child(UiKit.label(Game.loc("Задания недели (неделя %d)") % (world.story.week() + 1), 24, UiKit.TURQ_D))
 	for t in Game.state.get("weekly", []):
-		list.add_child(UiKit.label("%s %s — %d/%d (+%d)" % ["[готово]" if t["done"] else "•", t["text"], min(int(t["have"]), int(t["goal"])), int(t["goal"]), int(t["reward"])], 19, UiKit.INK if not t["done"] else Color("17807b"), true))
+		list.add_child(UiKit.label("%s %s — %d/%d (+%d)" % [Game.loc("[готово]") if t["done"] else "•", Game.task_text(t, t in Game.state.get("weekly", [])), min(int(t["have"]), int(t["goal"])), int(t["goal"]), int(t["reward"])], 19, UiKit.INK if not t["done"] else Color("17807b"), true))
 	var ks: Array = Game.state.get("keepsakes", [])
-	list.add_child(UiKit.label("Подарки для ресторана: %d / %d" % [ks.size(), Game.KEEPSAKES.size()], 24, UiKit.TURQ_D))
+	list.add_child(UiKit.label(Game.loc("Подарки для ресторана: %d / %d") % [ks.size(), Game.KEEPSAKES.size()], 24, UiKit.TURQ_D))
 	if ks.is_empty():
-		list.add_child(UiKit.label("Постоянные клиенты дарят их за выполненные квесты. Каждый подарок — +6 монет в день, когда ресторан откроется.", 17, Color("5d6670"), true))
+		list.add_child(UiKit.label(Game.loc("Постоянные клиенты дарят их за выполненные квесты. Каждый подарок — +6 монет в день, когда ресторан откроется."), 17, Color("5d6670"), true))
 	for q in ks:
-		list.add_child(UiKit.label("• %s — %s" % Game.KEEPSAKES[q], 17, UiKit.INK, true))
-	list.add_child(UiKit.label("Сумка: перекус %d · энергетик %d · павербанк %d · ремкомплект %d" % [Game.item_count("snack"), Game.item_count("energy_drink"), Game.item_count("powerbank"), Game.item_count("repair_kit")], 18, UiKit.INK, true))
-	list.add_child(UiKit.button("Использовать предмет" if Game.is_tv else "Использовать предмет (X)", func(): close_named("phone"); quick_item(), 480))
+		list.add_child(UiKit.label("• %s — %s" % Game.ui_keepsakes[q], 17, UiKit.INK, true))
+	list.add_child(UiKit.label(Game.loc("Сумка: перекус %d · энергетик %d · павербанк %d · ремкомплект %d") % [Game.item_count("snack"), Game.item_count("energy_drink"), Game.item_count("powerbank"), Game.item_count("repair_kit")], 18, UiKit.INK, true))
+	list.add_child(UiKit.button(Game.loc("Использовать предмет") if Game.is_tv else Game.loc("Использовать предмет (X)"), func(): close_named("phone"); quick_item(), 480))
 
 
 class PhoneMap:
@@ -379,21 +379,21 @@ func open_wait(o: Dictionary) -> void:
 	var m = _modal(Vector2(640, 0), UiKit.CREAM, 0.2)
 	var v: VBoxContainer = m[1]
 	v.add_child(UiKit.label(o["rest_name"], 30, UiKit.TURQ_D))
-	var txt = "Повар: «Ещё чуть-чуть! Ваш %s почти готов»." % o["item"][1]
+	var txt = Game.loc("Повар: «Ещё чуть-чуть! Ваш %s почти готов».") % o["item"][1]
 	if o["flags"].get("delay"):
-		txt = "Повар машет руками: «Завал на кухне! Ещё пару минут!» Можно подождать, отменить или взять второй заказ рядом."
+		txt = Game.loc("Повар машет руками: «Завал на кухне! Ещё пару минут!» Можно подождать, отменить или взять второй заказ рядом.")
 	v.add_child(UiKit.label(txt, 22, UiKit.INK, true))
 	var bar = UiKit.bar(0.0, UiKit.TURQ, 560, 26)
 	v.add_child(bar)
-	var take = UiKit.button("Забрать заказ", func():
+	var take = UiKit.button(Game.loc("Забрать заказ"), func():
 		close_named("wait")
 		world.take_when_ready(o), 560, Color("3bd16a"))
 	take.disabled = true
 	v.add_child(take)
-	v.add_child(UiKit.button("Отойти (заказ подождёт)", func(): o["state"] = "to_restaurant"; close_named("wait"), 560, Color("e8dcc4")))
-	v.add_child(UiKit.button("Отменить заказ", func():
+	v.add_child(UiKit.button(Game.loc("Отойти (заказ подождёт)"), func(): o["state"] = "to_restaurant"; close_named("wait"), 560, Color("e8dcc4")))
+	v.add_child(UiKit.button(Game.loc("Отменить заказ"), func():
 		close_named("wait")
-		world.orders.cancel(o, "долго готовили"), 560, UiKit.CORAL))
+		world.orders.cancel(o, Game.loc("долго готовили")), 560, UiKit.CORAL))
 	var total: float = max(1.0, float(o["cook_left"]))
 	var tw = m[0].create_tween().set_loops()
 	tw.tween_callback(func():
@@ -401,8 +401,8 @@ func open_wait(o: Dictionary) -> void:
 			return
 		bar.value = 1.0 - float(o["cook_left"]) / total
 		take.disabled = float(o["cook_left"]) > 0.5
-		if not take.disabled and take.text == "Забрать заказ":
-			take.text = "Готово! Забрать заказ"
+		if not take.disabled and take.text == Game.loc("Забрать заказ"):
+			take.text = Game.loc("Готово! Забрать заказ")
 			Sfx.play("notify", 0.6)
 			take.grab_focus()).set_delay(0.2)
 	push("wait", m[0])
@@ -413,20 +413,20 @@ func open_door(o: Dictionary, door: Dictionary) -> void:
 	var m = _modal(Vector2(700, 0), UiKit.CREAM, 0.2)
 	var v: VBoxContainer = m[1]
 	var cust: Dictionary = o["customer"]
-	v.add_child(UiKit.label("%s, %s" % [door["label"], "этаж %d" % int(o["floor"])], 26, UiKit.TURQ_D, true))
-	v.add_child(UiKit.label("Клиент: %s. %s" % [cust.get("name", ""), TRAIT_NOTE.get(cust.get("trait", "polite"), "")], 21, UiKit.INK, true))
+	v.add_child(UiKit.label("%s, %s" % [door["label"], Game.loc("этаж %d") % int(o["floor"])], 26, UiKit.TURQ_D, true))
+	v.add_child(UiKit.label(Game.loc("Клиент: %s. %s") % [cust.get("name", ""), Game.loc(TRAIT_NOTE.get(cust.get("trait", "polite"), ""))], 21, UiKit.INK, true))
 	var tower = door.get("kind", "house") == "tower"
 	if door["lift"] == false:
-		v.add_child(UiKit.label("Лифта нет — пешком на %d этаж." % int(o["floor"]), 19, Color("5d6670")))
+		v.add_child(UiKit.label(Game.loc("Лифта нет — пешком на %d этаж.") % int(o["floor"]), 19, Color("5d6670")))
 	elif tower:
-		v.add_child(UiKit.label("Бизнес-башня: лифты, на входе охрана%s." % (" (у тебя пропуск)" if Game.state.get("pass", false) else ""), 19, Color("5d6670")))
+		v.add_child(UiKit.label(Game.loc("Бизнес-башня: лифты, на входе охрана%s.") % (Game.loc(" (у тебя пропуск)") if Game.state.get("pass", false) else ""), 19, Color("5d6670")))
 	else:
-		v.add_child(UiKit.label("В доме есть лифт. Если работает...", 19, Color("5d6670")))
+		v.add_child(UiKit.label(Game.loc("В доме есть лифт. Если работает..."), 19, Color("5d6670")))
 	var state = {"waited": 0.0}
 	var info = UiKit.label("", 21, UiKit.CORAL, true)
 	v.add_child(info)
 	var od = o
-	v.add_child(UiKit.button("Пройти через турникет" if tower else "Позвонить в домофон", func():
+	v.add_child(UiKit.button(Game.loc("Пройти через турникет") if tower else Game.loc("Позвонить в домофон"), func():
 		if tower:
 			close_named("door")
 			_tower_entry(od, door)
@@ -434,28 +434,28 @@ func open_door(o: Dictionary, door: Dictionary) -> void:
 		Sfx.play("intercom")
 		world.player._play("ring_intercom", true)
 		if od["flags"].get("intercom") and not od["flags"].get("intercom_fixed"):
-			info.text = Game.control_hint("Домофон молчит — сломан. Позвони клиенту (C), он откроет.")
+			info.text = Game.control_hint(Game.loc("Домофон молчит — сломан. Позвони клиенту (C), он откроет."))
 			return
 		if od["flags"].get("no_answer") and not od["flags"].get("answered"):
-			info.text = "Никто не отвечает... Позвони клиенту или подожди."
+			info.text = Game.loc("Никто не отвечает... Позвони клиенту или подожди.")
 			return
 		close_named("door")
 		_go_up(od, door), 640, UiKit.SUN))
-	v.add_child(UiKit.button("Позвонить клиенту", func():
+	v.add_child(UiKit.button(Game.loc("Позвонить клиенту"), func():
 		close_named("door")
 		world.call_customer(), 640, UiKit.TURQ))
-	var leave = UiKit.button("Оставить у двери", func():
+	var leave = UiKit.button(Game.loc("Оставить у двери"), func():
 		close_named("door")
 		_deliver(od, "door"), 640, Color("e8dcc4"))
 	leave.disabled = cust.get("trait", "") != "leave_at_door" and not od["flags"].get("waited_long", false)
 	v.add_child(leave)
-	v.add_child(UiKit.button("Отойти", func(): close_named("door"), 640, Color("e8dcc4")))
+	v.add_child(UiKit.button(Game.loc("Отойти"), func(): close_named("door"), 640, Color("e8dcc4")))
 	var tw = m[0].create_tween().set_loops()
 	tw.tween_callback(func():
 		state["waited"] += 1.0
 		if od["flags"].get("no_answer") and state["waited"] >= 8.0 and not od["flags"].get("answered"):
 			od["flags"]["answered"] = true
-			info.text = "Щёлк! Дверь подъезда открылась — кто-то выходил. Можно подниматься."
+			info.text = Game.loc("Щёлк! Дверь подъезда открылась — кто-то выходил. Можно подниматься.")
 		if state["waited"] >= 20.0:
 			od["flags"]["waited_long"] = true
 			if is_instance_valid(leave):
@@ -474,16 +474,16 @@ func _tower_entry(o: Dictionary, door: Dictionary) -> void:
 		_go_up(o, door)
 		return
 	world.people_guard_look()
-	open_dialog("Охранник", "— Стоп-стоп! Курьерам без пропуска наверх нельзя. Или клиент спускается, или звонит на пост.", [
-		["Позвонить клиенту: пусть закажет пропуск", func():
+	open_dialog(Game.loc("Охранник"), Game.loc("— Стоп-стоп! Курьерам без пропуска наверх нельзя. Или клиент спускается, или звонит на пост."), [
+		[Game.loc("Позвонить клиенту: пусть закажет пропуск"), func():
 			o["flags"]["called"] = true
 			Sfx.play("ring")
 			o["elapsed"] = float(o["elapsed"]) + 20.0
 			o["flags"]["guard_ok"] = true
-			world.toast("Клиент позвонил на пост. Охранник кивает: проходи! (−20 с)", 2.5)
+			world.toast(Game.loc("Клиент позвонил на пост. Охранник кивает: проходи! (−20 с)"), 2.5)
 			_go_up(o, door)],
-		["Оставить на ресепшене", func(): _deliver(o, "door")],
-		["Отойти", func(): pass],
+		[Game.loc("Оставить на ресепшене"), func(): _deliver(o, "door")],
+		[Game.loc("Отойти"), func(): pass],
 	])
 
 
@@ -492,7 +492,7 @@ func _go_up(o: Dictionary, door: Dictionary) -> void:
 		open_lift(o)
 	else:
 		if door.get("lift", false):
-			world.banner("Лифт не работает", "Табличка «Лифт на ремонте». Опять. Только пешком!")
+			world.banner(Game.loc("Лифт не работает"), Game.loc("Табличка «Лифт на ремонте». Опять. Только пешком!"))
 		open_stairs(o)
 
 
@@ -503,7 +503,7 @@ func open_lift(o: Dictionary) -> void:
 	var art = Stairwell3D.make("lift", int(o["floor"]), world.daynight.is_night())
 	root.add_child(art)
 	var top = _ride_strip(root)
-	var title = UiKit.title("Лифт: на %d этаж" % int(o["floor"]), 36)
+	var title = UiKit.title(Game.loc("Лифт: на %d этаж") % int(o["floor"]), 36)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(title)
 	var dur = 1.6 + int(o["floor"]) * 0.18
@@ -533,19 +533,19 @@ func open_stairs(o: Dictionary) -> void:
 	var art = Stairwell3D.make("stairs", int(o["floor"]), world.daynight.is_night())
 	root.add_child(art)
 	var top = _ride_strip(root)
-	var stair_word = "Лестница (лифт сломан)" if o["door"].get("lift", false) else "Подъезд без лифта"
-	var title = UiKit.title("%s: этаж 1 из %d" % [stair_word, int(o["floor"])], 32)
+	var stair_word = Game.loc("Лестница (лифт сломан)") if o["door"].get("lift", false) else Game.loc("Подъезд без лифта")
+	var title = UiKit.title(Game.loc("%s: этаж 1 из %d") % [stair_word, int(o["floor"])], 32)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(title)
-	var hint = UiKit.label("Держи OK, чтобы подниматься. Силы тратятся!" if Game.is_tv else "Держи E / пробел (или кнопку «Вверх!»), чтобы подниматься. Силы тратятся!", 21, UiKit.INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var hint = UiKit.label(Game.loc("Держи OK, чтобы подниматься. Силы тратятся!") if Game.is_tv else Game.loc("Держи E / пробел (или кнопку «Вверх!»), чтобы подниматься. Силы тратятся!"), 21, UiKit.INK, true, HORIZONTAL_ALIGNMENT_CENTER)
 	top.add_child(hint)
 	var st_row = UiKit.hbox(10)
 	st_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	st_row.add_child(UiKit.label("Силы", 20, UiKit.INK))
+	st_row.add_child(UiKit.label(Game.loc("Силы"), 20, UiKit.INK))
 	var st_bar = UiKit.bar(world.player.stamina / 100.0, UiKit.SUN, 380, 20)
 	st_row.add_child(st_bar)
 	top.add_child(st_row)
-	var up = UiKit.button("Вверх!", func(): pass, 300, UiKit.TURQ)
+	var up = UiKit.button(Game.loc("Вверх!"), func(): pass, 300, UiKit.TURQ)
 	up.custom_minimum_size = Vector2(300, 90)
 	UiKit.place(up, Control.PRESET_CENTER_BOTTOM, Vector2(-150, -140))
 	root.add_child(up)
@@ -571,13 +571,13 @@ func open_stairs(o: Dictionary) -> void:
 		art.tired = spd > 0.0 and spd < 0.3
 		art.progress = s["progress"]
 		var fl: int = min(int(o["floor"]), 1 + int(s["progress"] + 0.02))
-		title.text = "%s: этаж %d из %d" % [stair_word, fl, int(o["floor"])]
+		title.text = Game.loc("%s: этаж %d из %d") % [stair_word, fl, int(o["floor"])]
 		st_bar.value = world.player.stamina / 100.0
 		if s["progress"] >= last - 0.0001:
 			s["done"] = true
 			art.moving = false
 			up.visible = false
-			hint.text = "Тук-тук! Квартира на %d этаже." % int(o["floor"])
+			hint.text = Game.loc("Тук-тук! Квартира на %d этаже.") % int(o["floor"])
 			art.arrive(func():
 				close_named("stairs")
 				_customer(o))
@@ -587,15 +587,15 @@ func open_stairs(o: Dictionary) -> void:
 
 func _customer(o: Dictionary) -> void:
 	var cust: Dictionary = o["customer"]
-	var lines: Array = cust.get("lines", ["Спасибо!"])
-	var greet: String = lines[0] if lines.size() > 0 else "Спасибо!"
+	var lines: Array = cust.get("lines", [Game.loc("Спасибо!")])
+	var greet: String = lines[0] if lines.size() > 0 else Game.loc("Спасибо!")
 	var t: String = cust.get("trait", "polite")
 	if t == "capricious":
 		greet = lines[randi() % lines.size()]
-	open_dialog(cust.get("name", "Клиент"), "— " + greet, [
-		["«Ваш заказ! Приятного аппетита!» (вежливо)", func(): _deliver(o, "polite")],
-		["«Доставка со скоростью ветра и ароматом кухни!» (шутка)", func(): _deliver(o, "funny")],
-		["«Держите.» (коротко)", func(): _deliver(o, "curt")],
+	open_dialog(cust.get("name", Game.loc("Клиент")), "— " + greet, [
+		[Game.loc("«Ваш заказ! Приятного аппетита!» (вежливо)"), func(): _deliver(o, "polite")],
+		[Game.loc("«Доставка со скоростью ветра и ароматом кухни!» (шутка)"), func(): _deliver(o, "funny")],
+		[Game.loc("«Держите.» (коротко)"), func(): _deliver(o, "curt")],
 	])
 
 
@@ -606,24 +606,24 @@ func _deliver(o: Dictionary, reply: String) -> void:
 	world.player.busy = 0.8
 	var cust: Dictionary = o["customer"]
 	var lines: Array = cust.get("lines", [])
-	var bye: String = lines[lines.size() - 1] if lines.size() > 1 else "Спасибо!"
+	var bye: String = lines[lines.size() - 1] if lines.size() > 1 else Game.loc("Спасибо!")
 	var m = _modal(Vector2(620, 0), UiKit.CREAM, 0.2)
 	var v: VBoxContainer = m[1]
-	v.add_child(UiKit.title("Доставлено!" if not res["late"] else "Доставлено с опозданием", 36))
+	v.add_child(UiKit.title(Game.loc("Доставлено!") if not res["late"] else Game.loc("Доставлено с опозданием"), 36))
 	v.add_child(UiKit.label("— " + bye, 22, UiKit.INK, true))
 	var sc = CenterContainer.new()
 	sc.add_child(Icon.stars(float(res["stars"]), 52.0))
 	v.add_child(sc)
-	v.add_child(UiKit.label("Оплата %d мон.   Чаевые %d мон.%s" % [int(res["pay"]), int(res["tip"]), ("   Бонус %d мон." % int(res["bonus"])) if res["bonus"] > 0 else ""], 24, UiKit.INK))
-	v.add_child(UiKit.label("Рейтинг: %.2f" % Game.state["rating"], 20, Color("5d6670")))
-	v.add_child(UiKit.button("Дальше", func(): close_named("result"), 560))
+	v.add_child(UiKit.label(Game.loc("Оплата %d мон.   Чаевые %d мон.%s") % [int(res["pay"]), int(res["tip"]), (Game.loc("   Бонус %d мон.") % int(res["bonus"])) if res["bonus"] > 0 else ""], 24, UiKit.INK))
+	v.add_child(UiKit.label(Game.loc("Рейтинг: %.2f") % Game.state["rating"], 20, Color("5d6670")))
+	v.add_child(UiKit.button(Game.loc("Дальше"), func(): close_named("result"), 560))
 	push("result", m[0])
 	world.spawn_customer(o, res)
 
 
 # ---------------------------------------------------------------- shops
 func _shop_row(v: VBoxContainer, id: String, after: Callable) -> void:
-	var it: Dictionary = Game.SHOP[id]
+	var it: Dictionary = Game.ui_shop[id]
 	var c = _card()
 	var cv: VBoxContainer = c[1]
 	var row = UiKit.hbox(10)
@@ -633,18 +633,18 @@ func _shop_row(v: VBoxContainer, id: String, after: Callable) -> void:
 	var have = ""
 	match it["kind"]:
 		"upgrade":
-			have = "  ур. %d/%d" % [Game.upgrade_level(id), int(it.get("max", 1))]
+			have = Game.loc("  ур. %d/%d") % [Game.upgrade_level(id), int(it.get("max", 1))]
 		"gear", "helmet":
-			have = "  (есть)" if Game.has_gear(id) else ""
+			have = Game.loc("  (есть)") if Game.has_gear(id) else ""
 		"consumable":
-			have = "  в сумке: %d" % Game.item_count(id)
+			have = Game.loc("  в сумке: %d") % Game.item_count(id)
 		"vehicle":
-			have = "  (свой)" if Game.state["owned"].get(id, false) else ""
+			have = Game.loc("  (свой)") if Game.state["owned"].get(id, false) else ""
 	row.add_child(UiKit.label(have, 18, Color("17807b")))
 	var sp = Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(sp)
-	var b = UiKit.button("%d мон." % int(it["price"]), func():
+	var b = UiKit.button(Game.loc("%d мон.") % int(it["price"]), func():
 		if Game.buy(id):
 			Sfx.play("coin")
 			world.story.on_buy(id)
@@ -654,7 +654,7 @@ func _shop_row(v: VBoxContainer, id: String, after: Callable) -> void:
 			Sfx.play("fail"), 130, Color("3bd16a"))
 	b.disabled = not Game.can_buy(id)
 	if it["kind"] == "helmet" and Game.has_gear(id):
-		b.text = "Надеть" if Game.state.get("helmet", "") != id else "Снять"
+		b.text = Game.loc("Надеть") if Game.state.get("helmet", "") != id else Game.loc("Снять")
 		b.disabled = false
 		b.pressed.connect(func():
 			Game.state["helmet"] = "" if Game.state.get("helmet", "") == id else id
@@ -675,7 +675,7 @@ func _shop_window(title: String, sub: String, build: Callable, name: String) -> 
 	var sp = Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
-	head.add_child(UiKit.label(Game.money_text() + " мон.", 32, Color("c98a00")))
+	head.add_child(UiKit.label(Game.money_text() + Game.loc(" мон."), 32, Color("c98a00")))
 	v.add_child(head)
 	if sub != "":
 		v.add_child(UiKit.label(sub, 19, Color("5d6670"), true))
@@ -687,7 +687,7 @@ func _shop_window(title: String, sub: String, build: Callable, name: String) -> 
 	sc.add_child(list)
 	v.add_child(sc)
 	build.call(list)
-	v.add_child(UiKit.button("Закрыть", func(): close_named(name), 820, Color("e8dcc4")))
+	v.add_child(UiKit.button(Game.loc("Закрыть"), func(): close_named(name), 820, Color("e8dcc4")))
 	push(name, m[0])
 
 
@@ -707,7 +707,7 @@ func open_garage(tab = "") -> void:
 
 func _garage_build(list: VBoxContainer) -> void:
 	var tabs = UiKit.hbox(6)
-	for tb in [["vehicle", "Транспорт"], ["upgrades", "Улучшения"], ["gear", "Экипировка"], ["look", "Внешность"]]:
+	for tb in [["vehicle", Game.loc("Транспорт")], ["upgrades", Game.loc("Улучшения")], ["gear", Game.loc("Экипировка")], ["look", Game.loc("Внешность")]]:
 		var id: String = tb[0]
 		var b = UiKit.button(tb[1], func(): open_garage(id), 190, UiKit.TURQ if _garage_tab == id else Color("e8dcc4"))
 		tabs.add_child(b)
@@ -729,15 +729,15 @@ func _garage_vehicle(list: VBoxContainer) -> void:
 	var owned_s: bool = Game.state["owned"].get("scooter", false)
 	var rented: bool = Game.state.get("rented_today", false)
 	var cur = world.current_vehicle()
-	list.add_child(UiKit.label("Сейчас: %s" % ("велосипед" if cur == "bicycle" else ("самокат" if cur == "scooter" else "нет (угнан?)")), 22))
+	list.add_child(UiKit.label(Game.loc("Сейчас: %s") % (Game.loc("велосипед") if cur == "bicycle" else (Game.loc("самокат") if cur == "scooter" else Game.loc("нет (угнан?)"))), 22))
 	var row = UiKit.hbox(10)
-	row.add_child(UiKit.button("Взять велосипед", func(): world.swap_vehicle("bicycle"); open_garage(), 380, UiKit.TURQ))
-	var sb = UiKit.button("Взять самокат", func(): world.swap_vehicle("scooter"); open_garage(), 380, UiKit.TURQ)
+	row.add_child(UiKit.button(Game.loc("Взять велосипед"), func(): world.swap_vehicle("bicycle"); open_garage(), 380, UiKit.TURQ))
+	var sb = UiKit.button(Game.loc("Взять самокат"), func(): world.swap_vehicle("scooter"); open_garage(), 380, UiKit.TURQ)
 	sb.disabled = not (owned_s or rented)
 	row.add_child(sb)
 	list.add_child(row)
 	if not owned_s:
-		var rb = UiKit.button("Арендовать самокат на день — %d мон." % Game.SCOOTER_RENT, func():
+		var rb = UiKit.button(Game.loc("Арендовать самокат на день — %d мон.") % Game.SCOOTER_RENT, func():
 			if Game.state["money"] >= Game.SCOOTER_RENT:
 				Game.spend(Game.SCOOTER_RENT)
 				Game.state["rented_today"] = true
@@ -750,12 +750,12 @@ func _garage_vehicle(list: VBoxContainer) -> void:
 		list.add_child(rb)
 	_shop_row(list, "scooter", func(): open_garage())
 	if world.events.flat:
-		list.add_child(UiKit.button("Заклеить прокол — 10 мон.", func():
+		list.add_child(UiKit.button(Game.loc("Заклеить прокол — 10 мон."), func():
 			if Game.state["money"] >= 10:
 				Game.spend(10)
 				world.events.fix_flat()
 				open_garage(), 780, UiKit.SUN))
-	list.add_child(UiKit.label("Заряд самоката: %d%%. Станции зарядки — у кафе курьеров." % int(world.battery), 18, Color("5d6670"), true))
+	list.add_child(UiKit.label(Game.loc("Заряд самоката: %d%%. Станции зарядки — у кафе курьеров.") % int(world.battery), 18, Color("5d6670"), true))
 
 
 ## Switching the courier also switches to that model's signature hairstyle, otherwise
@@ -777,35 +777,35 @@ func _garage_look(list: VBoxContainer) -> void:
 		world.player.build_model()
 		open_garage()
 	var r1 = UiKit.hbox(8)
-	r1.add_child(UiKit.label("Курьер:", 22))
-	r1.add_child(UiKit.button("Парень", func(): _set_gender(look, "m"); redo.call(), 180, UiKit.TURQ if look["gender"] == "m" else Color("e8dcc4")))
-	r1.add_child(UiKit.button("Девушка", func(): _set_gender(look, "f"); redo.call(), 180, UiKit.TURQ if look["gender"] == "f" else Color("e8dcc4")))
+	r1.add_child(UiKit.label(Game.loc("Курьер:"), 22))
+	r1.add_child(UiKit.button(Game.loc("Парень"), func(): _set_gender(look, "m"); redo.call(), 180, UiKit.TURQ if look["gender"] == "m" else Color("e8dcc4")))
+	r1.add_child(UiKit.button(Game.loc("Девушка"), func(): _set_gender(look, "f"); redo.call(), 180, UiKit.TURQ if look["gender"] == "f" else Color("e8dcc4")))
 	list.add_child(r1)
 	var r2 = UiKit.hbox(8)
-	r2.add_child(UiKit.label("Причёска:", 22))
-	for h in [["short", "Короткая"], ["ponytail", "Хвост"], ["curly", "Кудри"], ["bun", "Пучок"]]:
+	r2.add_child(UiKit.label(Game.loc("Причёска:"), 22))
+	for h in [["short", Game.loc("Короткая")], ["ponytail", Game.loc("Хвост")], ["curly", Game.loc("Кудри")], ["bun", Game.loc("Пучок")]]:
 		var hid: String = h[0]
 		r2.add_child(UiKit.button(h[1], func(): look["hair"] = hid; redo.call(), 150, UiKit.TURQ if look["hair"] == hid else Color("e8dcc4")))
 	list.add_child(r2)
 	var r3 = UiKit.hbox(8)
-	r3.add_child(UiKit.label("Куртка:", 22))
+	r3.add_child(UiKit.label(Game.loc("Куртка:"), 22))
 	for c in Game.JACKETS:
 		var cc: String = c
 		var b = UiKit.button("  ", func(): look["jacket"] = cc; world.player.apply_look(), 64, Color(cc))
 		r3.add_child(b)
 	list.add_child(r3)
-	list.add_child(UiKit.button("Кепка: " + ("да" if look.get("cap", true) else "нет"), func(): look["cap"] = not look.get("cap", true); world.player.apply_look(); open_garage(), 300))
-	list.add_child(UiKit.label("Шлемы покупаются во вкладке «Экипировка».", 18, Color("5d6670")))
+	list.add_child(UiKit.button(Game.loc("Кепка: ") + (Game.loc("да") if look.get("cap", true) else Game.loc("нет")), func(): look["cap"] = not look.get("cap", true); world.player.apply_look(); open_garage(), 300))
+	list.add_child(UiKit.label(Game.loc("Шлемы покупаются во вкладке «Экипировка»."), 18, Color("5d6670")))
 
 
 func open_kiosk() -> void:
-	_shop_window("Ларёк «Перекус»", "Еда для курьера и полезное в сумку.", _kiosk_build, "kiosk")
+	_shop_window(Game.loc("Ларёк «Перекус»"), Game.loc("Еда для курьера и полезное в сумку."), _kiosk_build, "kiosk")
 
 
 func _kiosk_build(list: VBoxContainer) -> void:
 	for id in ["snack", "energy_drink", "powerbank", "repair_kit"]:
 		_shop_row(list, id, func(): open_kiosk())
-	list.add_child(UiKit.button("Съесть шаурму прямо сейчас — 7 мон.", _eat_now, 780, UiKit.SUN))
+	list.add_child(UiKit.button(Game.loc("Съесть шаурму прямо сейчас — 7 мон."), _eat_now, 780, UiKit.SUN))
 
 
 func _eat_now() -> void:
@@ -816,19 +816,19 @@ func _eat_now() -> void:
 		world.player.busy = 2.0
 		Sfx.play("coin")
 		close_named("kiosk")
-		world.toast("Ням! Сытость восстановлена.", 1.8)
+		world.toast(Game.loc("Ням! Сытость восстановлена."), 1.8)
 	else:
 		Sfx.play("fail")
 
 
 func open_cafe() -> void:
-	_shop_window("Кафе курьеров", "Тут свои. Кофе, розетка и сплетни Михалыча.", _cafe_build, "cafe")
+	_shop_window(Game.loc("Кафе курьеров"), Game.loc("Тут свои. Кофе, розетка и сплетни Михалыча."), _cafe_build, "cafe")
 
 
 func _cafe_build(list: VBoxContainer) -> void:
-	list.add_child(UiKit.button("Капучино (+50 сил) — 4 мон.", _coffee, 780, UiKit.SUN))
-	list.add_child(UiKit.button("Зарядить телефон до 100% — 3 мон.", _charge_phone, 780, UiKit.TURQ))
-	list.add_child(UiKit.button("Сохранить игру", func(): Game.save_game(); world.toast("Игра сохранена.", 1.5), 780, Color("e8dcc4")))
+	list.add_child(UiKit.button(Game.loc("Капучино (+50 сил) — 4 мон."), _coffee, 780, UiKit.SUN))
+	list.add_child(UiKit.button(Game.loc("Зарядить телефон до 100% — 3 мон."), _charge_phone, 780, UiKit.TURQ))
+	list.add_child(UiKit.button(Game.loc("Сохранить игру"), func(): Game.save_game(); world.toast(Game.loc("Игра сохранена."), 1.5), 780, Color("e8dcc4")))
 
 
 func _coffee() -> void:
@@ -837,7 +837,7 @@ func _coffee() -> void:
 		world.player.stamina = min(100.0, world.player.stamina + 50.0)
 		Sfx.play("coin")
 		close_named("cafe")
-		world.toast("Бодрость +50!", 1.6)
+		world.toast(Game.loc("Бодрость +50!"), 1.6)
 	else:
 		Sfx.play("fail")
 
@@ -848,7 +848,7 @@ func _charge_phone() -> void:
 		world.player.phone = 100.0
 		Sfx.play("coin")
 		close_named("cafe")
-		world.toast("Телефон заряжен!", 1.6)
+		world.toast(Game.loc("Телефон заряжен!"), 1.6)
 	else:
 		Sfx.play("fail")
 
@@ -857,43 +857,43 @@ func quick_item() -> void:
 	var p: Player = world.player
 	var opts = []
 	if Game.item_count("snack") > 0:
-		opts.append(["Перекус (%d) — сытость" % Game.item_count("snack"), func():
+		opts.append([Game.loc("Перекус (%d) — сытость") % Game.item_count("snack"), func():
 			Game.use_item("snack")
 			p.hunger = max(0.0, p.hunger - 60.0)
-			world.toast("Ням!", 1.2)])
+			world.toast(Game.loc("Ням!"), 1.2)])
 	if Game.item_count("energy_drink") > 0:
-		opts.append(["Энергетик (%d) — +60 сил" % Game.item_count("energy_drink"), func():
+		opts.append([Game.loc("Энергетик (%d) — +60 сил") % Game.item_count("energy_drink"), func():
 			Game.use_item("energy_drink")
 			p.stamina = min(100.0, p.stamina + 60.0)
 			p.hunger = min(100.0, p.hunger + 10.0)
-			world.toast("Вжух! Силы +60", 1.2)])
+			world.toast(Game.loc("Вжух! Силы +60"), 1.2)])
 	if Game.item_count("powerbank") > 0:
-		opts.append(["Павербанк (%d) — телефон 100%%%s" % [Game.item_count("powerbank"), " и заряд транспорта +50%" if Game.is_electric(world.current_vehicle()) else ""], func():
+		opts.append([Game.loc("Павербанк (%d) — телефон 100%%%s") % [Game.item_count("powerbank"), Game.loc(" и заряд транспорта +50%") if Game.is_electric(world.current_vehicle()) else ""], func():
 			Game.use_item("powerbank")
 			p.phone = 100.0
 			if Game.is_electric(world.current_vehicle()):
 				world.battery = min(100.0, world.battery + 50.0)
-			world.toast("Заряжено!", 1.2)])
+			world.toast(Game.loc("Заряжено!"), 1.2)])
 	if Game.item_count("repair_kit") > 0 and world.events.flat:
-		opts.append(["Ремкомплект — заклеить прокол", func():
+		opts.append([Game.loc("Ремкомплект — заклеить прокол"), func():
 			Game.use_item("repair_kit")
 			world.events.fix_flat()])
 	elif world.events.flat:
-		opts.append(["Вызвать мастера из мастерской — 25 мон.", func():
+		opts.append([Game.loc("Вызвать мастера из мастерской — 25 мон."), func():
 			if Game.state["money"] < 25:
-				world.toast("Не хватает монет на выезд мастера.", 2.0)
+				world.toast(Game.loc("Не хватает монет на выезд мастера."), 2.0)
 				Sfx.play("fail")
 				return
 			Game.spend(25)
-			world.toast("Мастер выехал! Подожди немного...", 2.5)
+			world.toast(Game.loc("Мастер выехал! Подожди немного..."), 2.5)
 			get_tree().create_timer(8.0).timeout.connect(func():
 				world.events.fix_flat()
-				world.toast("Мастер заклеил прокол: «Шины бы получше купил, а?»", 3.0))])
+				world.toast(Game.loc("Мастер заклеил прокол: «Шины бы получше купил, а?»"), 3.0))])
 	if opts.is_empty():
-		world.toast("В сумке нет полезных предметов. Загляни в ларёк.", 2.0)
+		world.toast(Game.loc("В сумке нет полезных предметов. Загляни в ларёк."), 2.0)
 		return
-	opts.append(["Отмена", func(): pass])
-	open_dialog("Сумка курьера", "Что используем?", opts)
+	opts.append([Game.loc("Отмена"), func(): pass])
+	open_dialog(Game.loc("Сумка курьера"), Game.loc("Что используем?"), opts)
 
 
 # ---------------------------------------------------------------- end of shift, pause, settings, ban
@@ -912,21 +912,21 @@ func open_summary() -> void:
 			five += 1
 	var m = _modal(Vector2(780, 0), UiKit.CREAM, 0.6)
 	var v: VBoxContainer = m[1]
-	v.add_child(UiKit.title("Смена %d окончена" % int(Game.state["day"]), 42))
-	v.add_child(UiKit.label("Доставлено заказов: %d   ·   пять звёзд: %d" % [n, five], 24))
-	v.add_child(UiKit.label("Заработано: %d мон. (чаевые %d)" % [int(earned), int(tips)], 24))
-	v.add_child(UiKit.label("Рейтинг: %.2f из 5" % Game.state["rating"], 24))
+	v.add_child(UiKit.title(Game.loc("Смена %d окончена") % int(Game.state["day"]), 42))
+	v.add_child(UiKit.label(Game.loc("Доставлено заказов: %d   ·   пять звёзд: %d") % [n, five], 24))
+	v.add_child(UiKit.label(Game.loc("Заработано: %d мон. (чаевые %d)") % [int(earned), int(tips)], 24))
+	v.add_child(UiKit.label(Game.loc("Рейтинг: %.2f из 5") % Game.state["rating"], 24))
 	if Game.state.get("dream", "locked") == "open":
 		var inc = world.story.restaurant_income()
-		v.add_child(UiKit.label("Твой ресторан «Горячая сумка» принёс за день: +%d мон." % inc, 22, Color("17807b")))
-	v.add_child(UiKit.label("Кошелёк: %s мон." % Game.money_text(), 24, Color("c98a00")))
+		v.add_child(UiKit.label(Game.loc("Твой ресторан «Горячая сумка» принёс за день: +%d мон.") % inc, 22, Color("17807b")))
+	v.add_child(UiKit.label(Game.loc("Кошелёк: %s мон.") % Game.money_text(), 24, Color("c98a00")))
 	for t in Game.state["daily"]:
-		v.add_child(UiKit.label("%s %s" % ["[готово]" if t["done"] else "[нет]", t["text"]], 19, Color("17807b") if t["done"] else Color("8f8a80")))
+		v.add_child(UiKit.label("%s %s" % [Game.loc("[готово]") if t["done"] else Game.loc("[нет]"), Game.task_text(t, false)], 19, Color("17807b") if t["done"] else Color("8f8a80")))
 	v.add_child(UiKit.label(world.story.objective(), 20, UiKit.TURQ_D, true))
-	v.add_child(UiKit.button("Следующий день", func():
+	v.add_child(UiKit.button(Game.loc("Следующий день"), func():
 		get_tree().paused = false
 		world.next_day(), 700, Color("3bd16a")))
-	v.add_child(UiKit.button("Выйти в меню", func():
+	v.add_child(UiKit.button(Game.loc("Выйти в меню"), func():
 		get_tree().paused = false
 		Game.state["day"] = int(Game.state["day"]) + 1
 		Game.save_game()
@@ -940,22 +940,22 @@ func open_ending() -> void:
 	var st: Dictionary = Game.state["stats"]
 	var m = _modal(Vector2(860, 0), UiKit.CREAM, 0.7)
 	var v: VBoxContainer = m[1]
-	v.add_child(UiKit.title("Ресторан мечты открыт!", 46, UiKit.TURQ_D))
-	v.add_child(UiKit.label("Критик Аркадий Вилкин написал в колонке: «Лучший ужин сезона. Привёз его сам хозяин — на старом велике и с горячей сумкой за спиной»." , 22, UiKit.INK, true))
-	v.add_child(UiKit.label("Ты приехал в большой город новичком с рейтингом 4,0 — а теперь у тебя свой ресторан на Часовой площади.", 21, UiKit.INK, true))
-	v.add_child(UiKit.label("Дней в городе: %d   ·   доставок: %d   ·   чаевых: %d мон.   ·   падений: %d" % [int(Game.state["day"]), int(st["delivered"]), int(st["tips"]), int(st.get("falls", 0))], 20, Color("5d6670"), true))
-	v.add_child(UiKit.label("Рейтинг: %.2f   ·   лучшая серия без опозданий: %d   ·   звание: %s" % [float(Game.state["rating"]), int(Game.state.get("best_streak", 0)), Game.rank_title()], 20, Color("5d6670"), true))
+	v.add_child(UiKit.title(Game.loc("Ресторан мечты открыт!"), 46, UiKit.TURQ_D))
+	v.add_child(UiKit.label(Game.loc("Критик Аркадий Вилкин написал в колонке: «Лучший ужин сезона. Привёз его сам хозяин — на старом велике и с горячей сумкой за спиной».") , 22, UiKit.INK, true))
+	v.add_child(UiKit.label(Game.loc("Ты приехал в большой город новичком с рейтингом 4,0 — а теперь у тебя свой ресторан на Часовой площади."), 21, UiKit.INK, true))
+	v.add_child(UiKit.label(Game.loc("Дней в городе: %d   ·   доставок: %d   ·   чаевых: %d мон.   ·   падений: %d") % [int(Game.state["day"]), int(st["delivered"]), int(st["tips"]), int(st.get("falls", 0))], 20, Color("5d6670"), true))
+	v.add_child(UiKit.label(Game.loc("Рейтинг: %.2f   ·   лучшая серия без опозданий: %d   ·   звание: %s") % [float(Game.state["rating"]), int(Game.state.get("best_streak", 0)), Game.rank_title()], 20, Color("5d6670"), true))
 	var ks: Array = Game.state.get("keepsakes", [])
 	if not ks.is_empty():
 		var names = []
 		for q in ks:
-			names.append(Game.KEEPSAKES[q][0])
-		v.add_child(UiKit.label("В зале — подарки постоянных клиентов: " + ", ".join(names) + ".", 19, UiKit.INK, true))
-	v.add_child(UiKit.label("Спасибо, что играл! Ресторан приносит доход каждый день, а заказы из него приходят в «Хоп!». Город твой — катайся дальше.", 21, UiKit.TURQ_D, true))
+			names.append(Game.ui_keepsakes[q][0])
+		v.add_child(UiKit.label(Game.loc("В зале — подарки постоянных клиентов: ") + ", ".join(names) + ".", 19, UiKit.INK, true))
+	v.add_child(UiKit.label(Game.loc("Спасибо, что играл! Ресторан приносит доход каждый день, а заказы из него приходят в «Хоп!». Город твой — катайся дальше."), 21, UiKit.TURQ_D, true))
 	var sc = CenterContainer.new()
 	sc.add_child(Icon.stars(5.0, 56.0))
 	v.add_child(sc)
-	v.add_child(UiKit.button("Продолжить смену", func():
+	v.add_child(UiKit.button(Game.loc("Продолжить смену"), func():
 		get_tree().paused = false
 		close_named("ending"), 700, Color("3bd16a")))
 	push("ending", m[0], true)
@@ -964,12 +964,12 @@ func open_ending() -> void:
 
 func open_blocked() -> void:
 	for o in world.orders.active.duplicate():
-		world.orders.cancel(o, "аккаунт заблокирован")
+		world.orders.cancel(o, Game.loc("аккаунт заблокирован"))
 	var m = _modal(Vector2(760, 0), Color("ffe0dc"), 0.6)
 	var v: VBoxContainer = m[1]
-	v.add_child(UiKit.title("Аккаунт заблокирован", 42, UiKit.CORAL))
-	v.add_child(UiKit.label("Приложение «Хоп!» считает, что курьеру нужен выходной: рейтинг упал ниже 2,5. Михалыч разводит руками: «Бывает. Завтра начнём с чистого листа — но аккуратнее!»", 22, UiKit.INK, true))
-	v.add_child(UiKit.button("Отдохнуть до завтра", func():
+	v.add_child(UiKit.title(Game.loc("Аккаунт заблокирован"), 42, UiKit.CORAL))
+	v.add_child(UiKit.label(Game.loc("Приложение «Хоп!» считает, что курьеру нужен выходной: рейтинг упал ниже 2,5. Михалыч разводит руками: «Бывает. Завтра начнём с чистого листа — но аккуратнее!»"), 22, UiKit.INK, true))
+	v.add_child(UiKit.button(Game.loc("Отдохнуть до завтра"), func():
 		Game.state["rating"] = 3.2
 		Game.state["votes"] = 5
 		close_named("blocked")
@@ -983,45 +983,45 @@ func open_pause() -> void:
 	var v: VBoxContainer = m[1]
 	if Game.is_tv:
 		v.add_theme_constant_override("separation", 8)
-	v.add_child(UiKit.title("Пауза", 44))
+	v.add_child(UiKit.title(Game.loc("Пауза"), 44))
 	v.add_child(UiKit.label(world.story.chapter_title(), 22, UiKit.TURQ_D, false, HORIZONTAL_ALIGNMENT_CENTER))
-	var b = UiKit.button("Продолжить", func(): close_named("pause"), 460)
+	var b = UiKit.button(Game.loc("Продолжить"), func(): close_named("pause"), 460)
 	v.add_child(b)
 	if Game.is_tv:
-		v.add_child(UiKit.button("Телефон «Хоп!»", func():
+		v.add_child(UiKit.button(Game.loc("Телефон «Хоп!»"), func():
 			close_top()
 			world.open_phone(), 460, UiKit.TURQ))
-		v.add_child(UiKit.button("Слезть" if world.player.riding() else "Сесть на транспорт", func():
+		v.add_child(UiKit.button(Game.loc("Слезть") if world.player.riding() else Game.loc("Сесть на транспорт"), func():
 			close_top()
 			world.toggle_mount(), 460))
 		if world.player.riding():
-			v.add_child(UiKit.button("Звонок / гудок", func():
+			v.add_child(UiKit.button(Game.loc("Звонок / гудок"), func():
 				close_top()
 				Sfx.play("bell" if world.player.mode == Player.Mode.BIKE else "horn", 0.7), 460))
 		if Game.upgrade_level("lock") > 0:
-			v.add_child(UiKit.button("Замок", func():
+			v.add_child(UiKit.button(Game.loc("Замок"), func():
 				close_top()
 				world.toggle_lock(), 460))
-		v.add_child(UiKit.button("Позвонить клиенту", func():
+		v.add_child(UiKit.button(Game.loc("Позвонить клиенту"), func():
 			close_top()
 			world.call_customer(), 460))
-		v.add_child(UiKit.button("Предмет из сумки", func():
+		v.add_child(UiKit.button(Game.loc("Предмет из сумки"), func():
 			close_top()
 			quick_item(), 460))
-	v.add_child(UiKit.button("Настройки", func(): open_settings(), 460, UiKit.TURQ))
-	v.add_child(UiKit.button("Управление", func(): open_controls(), 460, Color("e8dcc4")))
-	v.add_child(UiKit.button("Сохранить и выйти в меню", _save_and_return_to_title, 460, UiKit.CORAL))
+	v.add_child(UiKit.button(Game.loc("Настройки"), func(): open_settings(), 460, UiKit.TURQ))
+	v.add_child(UiKit.button(Game.loc("Управление"), func(): open_controls(), 460, Color("e8dcc4")))
+	v.add_child(UiKit.button(Game.loc("Сохранить и выйти в меню"), _save_and_return_to_title, 460, UiKit.CORAL))
 	push("pause", m[0], true)
 	b.grab_focus.call_deferred()
 
 
 func open_controls() -> void:
-	var t = "Движение — WASD / стик · Ускорение — Shift · Тормоз — пробел\nДействие — E · Сесть/слезть — F · Телефон «Хоп!» — Tab\nПозвонить клиенту — C · Замок — L · Звонок/гудок — R\nПредмет из сумки — X · Камера — мышь, V — сброс · Пауза — Esc"
+	var t = Game.loc("Движение — WASD / стик · Ускорение — Shift · Тормоз — пробел\nДействие — E · Сесть/слезть — F · Телефон «Хоп!» — Tab\nПозвонить клиенту — C · Замок — L · Звонок/гудок — R\nПредмет из сумки — X · Камера — мышь, V — сброс · Пауза — Esc")
 	if Game.is_tv:
-		t = "Крестовина — движение и выбор в меню. Вниз на транспорте — тормоз и задний ход.\nOK — действие рядом с объектом. Без объекта OK открывает меню смены.\n«Назад» открывает меню смены или возвращает на предыдущий экран.\nТелефон, звонок клиенту и предметы доступны из меню смены."
+		t = Game.loc("Крестовина — движение и выбор в меню. Вниз на транспорте — тормоз и задний ход.\nOK — действие рядом с объектом. Без объекта OK открывает меню смены.\n«Назад» открывает меню смены или возвращает на предыдущий экран.\nТелефон, звонок клиенту и предметы доступны из меню смены.")
 	elif Game.is_touch():
-		t = "Левый стик — движение (дальше от центра — быстрее).\nСвайп справа — камера. Кнопки: действие, сесть/слезть, тормоз, телефон, звонок, предмет."
-	open_dialog("Управление", t, [["Понятно", func(): pass]])
+		t = Game.loc("Левый стик — движение (дальше от центра — быстрее).\nСвайп справа — камера. Кнопки: действие, сесть/слезть, тормоз, телефон, звонок, предмет.")
+	open_dialog(Game.loc("Управление"), t, [[Game.loc("Понятно"), func(): pass]])
 
 
 func open_settings() -> void:

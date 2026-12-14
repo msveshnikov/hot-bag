@@ -19,15 +19,15 @@ var _release_at = {}
 var _was_blocked = false
 
 var buttons = [
-	{"id": "interact", "action": "interact", "off": Vector2(-170, -190), "r": 86.0, "label": "Действие"},
-	{"id": "mount", "action": "mount", "off": Vector2(-360, -150), "r": 60.0, "label": "Сесть"},
-	{"id": "brake", "action": "brake", "off": Vector2(-330, -320), "r": 58.0, "label": "Тормоз", "hold": true},
-	{"id": "bell", "action": "bell", "off": Vector2(-180, -380), "r": 50.0, "label": "Дзынь"},
-	{"id": "item", "action": "use_item", "off": Vector2(-70, -330), "r": 50.0, "label": "Сумка"},
-	{"id": "phone", "event": "phone", "off": Vector2(-70, 0), "top": 290.0, "r": 52.0, "label": "Хоп!"},
-	{"id": "call", "action": "call", "off": Vector2(-190, 0), "top": 290.0, "r": 46.0, "label": "Звонок"},
-	{"id": "lock", "action": "lock", "off": Vector2(-300, 0), "top": 290.0, "r": 46.0, "label": "Замок"},
-	{"id": "menu", "event": "pause", "off": Vector2(-410, 0), "top": 290.0, "r": 44.0, "label": "Меню"},
+	{"id": "interact", "action": "interact", "off": Vector2(-170, -190), "r": 86.0, "label": Game.loc("Действие")},
+	{"id": "mount", "action": "mount", "off": Vector2(-360, -150), "r": 60.0, "label": Game.loc("Сесть")},
+	{"id": "brake", "action": "brake", "off": Vector2(-330, -320), "r": 58.0, "label": Game.loc("Тормоз"), "hold": true},
+	{"id": "bell", "action": "bell", "off": Vector2(-180, -380), "r": 50.0, "label": Game.loc("Дзынь")},
+	{"id": "item", "action": "use_item", "off": Vector2(-70, -330), "r": 50.0, "label": Game.loc("Сумка")},
+	{"id": "phone", "event": "phone", "off": Vector2(-70, 0), "top": 290.0, "r": 52.0, "label": Game.loc("Хоп!")},
+	{"id": "call", "action": "call", "off": Vector2(-190, 0), "top": 290.0, "r": 46.0, "label": Game.loc("Звонок")},
+	{"id": "lock", "action": "lock", "off": Vector2(-300, 0), "top": 290.0, "r": 46.0, "label": Game.loc("Замок")},
+	{"id": "menu", "event": "pause", "off": Vector2(-410, 0), "top": 290.0, "r": 44.0, "label": Game.loc("Меню")},
 ]
 
 
@@ -214,7 +214,7 @@ func _draw_pad() -> void:
 		knob = o + (d.normalized() * min(d.length(), STICK_R) if d.length() > 0.0 else Vector2.ZERO)
 	pad.draw_circle(knob, 46.0, Color(0.13, 0.72, 0.69, 0.75 if active else 0.4))
 	if not active:
-		_text(font, "Едем", o + Vector2(0, STICK_R + 28), 26, Color(1, 1, 1, 0.6))
+		_text(font, Game.loc("Едем"), o + Vector2(0, STICK_R + 28), 26, Color(1, 1, 1, 0.6))
 	for b in buttons:
 		_btn(b, font)
 

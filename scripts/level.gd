@@ -544,7 +544,7 @@ func add_plates(doors: Array) -> void:
 		var p: Array = d["plate"]
 		var l = Label3D.new()
 		l.text = "%d" % int(d["number"]) + ("" if not seen.has(key) else "")
-		l.text = d.get("plate_text", "%d\nпод. %d" % [int(d["number"]), int(d["entrance"])])
+		l.text = d.get("plate_text", Game.loc("%d\nпод. %d") % [int(d["number"]), int(d["entrance"])])
 		if d.get("kind", "house") == "tower":
 			l.font_size = 48
 		l.font_size = 64

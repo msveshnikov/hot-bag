@@ -129,10 +129,10 @@ func _end(id: String) -> void:
 	match id:
 		"rain":
 			world.daynight.rain_target = 0.0
-			world.toast("Дождь закончился. Лужи скоро высохнут.", 2.5)
+			world.toast(Game.loc("Дождь закончился. Лужи скоро высохнут."), 2.5)
 		"roadblock":
 			_roadblock(false)
-			world.toast("Перекрытие сняли — дорога свободна.", 2.5)
+			world.toast(Game.loc("Перекрытие сняли — дорога свободна."), 2.5)
 
 
 func _roadblock(on: bool) -> void:
@@ -216,5 +216,5 @@ func fix_flat() -> bool:
 	if not flat:
 		return false
 	flat = false
-	world.toast("Колесо как новое!", 2.0)
+	world.toast(Game.loc("Колесо как новое!"), 2.0)
 	return true

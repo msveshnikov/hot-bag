@@ -61,7 +61,8 @@ static func voice_key(text: String) -> String:
 
 ## Speak a line if a recorded voice exists for it (Михалыч is voiced; others stay silent).
 func say(speaker: String, text: String) -> void:
-	var path = "res://assets/audio/voice/%s/%s.mp3" % [speaker, voice_key(text)]
+	var voice_dir = speaker + ("_en" if TranslationServer.get_locale() == "en" else "")
+	var path = "res://assets/audio/voice/%s/%s.mp3" % [voice_dir, voice_key(text)]
 	if not ResourceLoader.exists(path):
 		return
 	voice.stop()

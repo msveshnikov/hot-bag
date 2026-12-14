@@ -82,7 +82,7 @@ func _ready() -> void:
 	UiKit.place(bl, Control.PRESET_BOTTOM_LEFT, Vector2(18, -24))
 	var blv = UiKit.vbox(6)
 	bl.add_child(blv)
-	for k in [["battery", "Заряд", Color("3bd16a")], ["stamina", "Силы", Color("f6c945")], ["hunger", "Сытость", Color("ef8f3a")], ["phone", "Телефон", Color("7ec3e8")]]:
+	for k in [["battery", Game.loc("Заряд"), Color("3bd16a")], ["stamina", Game.loc("Силы"), Color("f6c945")], ["hunger", Game.loc("Сытость"), Color("ef8f3a")], ["phone", Game.loc("Телефон"), Color("7ec3e8")]]:
 		var row = UiKit.hbox(8)
 		var l = UiKit.label(k[1], 18)
 		l.custom_minimum_size = Vector2(92, 0)
@@ -133,7 +133,7 @@ func _ready() -> void:
 		UiKit.place(minimap, Control.PRESET_TOP_RIGHT, Vector2(-312, 45))
 		UiKit.place(bl, Control.PRESET_BOTTOM_LEFT, Vector2(80, -45))
 		UiKit.place(food_box, Control.PRESET_BOTTOM_RIGHT, Vector2(-390, -45))
-		var controls = UiKit.hud_label("Назад — меню смены", 23)
+		var controls = UiKit.hud_label(Game.loc("Назад — меню смены"), 23)
 		controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		controls.custom_minimum_size = Vector2(440, 35)
 		UiKit.place(controls, Control.PRESET_CENTER_BOTTOM, Vector2(-220, -80))
@@ -153,14 +153,14 @@ func _process(delta: float) -> void:
 	rating_l.text = "%.1f" % r
 	Icon.set_stars(star_row, r)
 	rating_l.add_theme_color_override("font_color", UiKit.INK if r >= 3.0 else UiKit.CORAL)
-	clock_l.text = "День %d · %s" % [int(Game.state["day"]), world.daynight.clock_text()]
+	clock_l.text = Game.loc("День %d · %s") % [int(Game.state["day"]), world.daynight.clock_text()]
 	var w = ""
 	if world.daynight.rain > 0.4:
-		w = "дождь"
+		w = Game.loc("дождь")
 	elif world.daynight.heat > 0.5:
-		w = "жара"
+		w = Game.loc("жара")
 	elif world.daynight.is_night():
-		w = "ночь"
+		w = Game.loc("ночь")
 	weather_l.text = w
 	var tgt: Dictionary = world.gps_target
 	var obj: String = world.story.objective()
@@ -168,9 +168,9 @@ func _process(delta: float) -> void:
 		var o: Dictionary = tgt["order"]
 		var tl: float = world.orders.time_left(o)
 		var tm = "%d:%02d" % [int(abs(tl)) / 60, int(abs(tl)) % 60]
-		obj = ("» %s · %s %s" % [tgt["label"], "опоздание" if tl < 0 else "осталось", tm])
+		obj = ("» %s · %s %s" % [tgt["label"], Game.loc("опоздание") if tl < 0 else Game.loc("осталось"), tm])
 		if tgt["kind"] == "door" and int(o["floor"]) > 0:
-			obj += " · этаж %d" % int(o["floor"])
+			obj += Game.loc(" · этаж %d") % int(o["floor"])
 	obj_l.text = obj
 	var p: Player = world.player
 	var cv: String = world.current_vehicle()
@@ -180,7 +180,7 @@ func _process(delta: float) -> void:
 	bars["stamina"][1].value = p.stamina / 100.0
 	bars["hunger"][1].value = 1.0 - p.hunger / 100.0
 	bars["phone"][1].value = p.phone / 100.0
-	speed_l.text = "%d км/ч%s" % [int(abs(p.speed) * 3.6), "  · прокол!" if world.events.flat else ""]
+	speed_l.text = Game.loc("%d км/ч%s") % [int(abs(p.speed) * 3.6), Game.loc("  · прокол!") if world.events.flat else ""]
 	# prompt
 	var f: Dictionary = world.focus
 	if not f.is_empty() and world.ui_free():
@@ -189,7 +189,7 @@ func _process(delta: float) -> void:
 		if Game.is_tv:
 			prompt_l.text = "OK — " + String(f["text"]).replace(" (F)", "").split("  ·  L")[0]
 		else:
-			prompt_l.text = ("Нажми " + key + " — " if not Game.is_touch() else "") + String(f["text"])
+			prompt_l.text = (Game.loc("Нажми ") + key + " — " if not Game.is_touch() else "") + String(f["text"])
 	else:
 		prompt.visible = false
 	banner_time -= delta
@@ -225,26 +225,26 @@ func _update_food() -> void:
 		pnl.add_theme_stylebox_override("panel", UiKit.box(Color(UiKit.CREAM, 0.92), UiKit.INK, 4, 18, 10))
 		var v = UiKit.vbox(4)
 		pnl.add_child(v)
-		var st = {"to_restaurant": "едем в ресторан", "waiting": "готовится", "carrying": "в сумке"}.get(o["state"], "")
+		var st = {"to_restaurant": Game.loc("едем в ресторан"), "waiting": Game.loc("готовится"), "carrying": Game.loc("в сумке")}.get(o["state"], "")
 		v.add_child(UiKit.label("%s · %s" % [o["item"][1], st], 20))
 		if o["state"] == "carrying":
 			var row = UiKit.hbox(6)
-			row.add_child(UiKit.label("Целость", 16))
+			row.add_child(UiKit.label(Game.loc("Целость"), 16))
 			row.add_child(UiKit.bar(o["condition"] / 100.0, Color("8fd3b0") if o["condition"] > 60 else UiKit.CORAL, 110, 14))
 			v.add_child(row)
 			var k: String = o["item"][2]
 			if k in ["hot", "frozen", "cold", "drink_hot"]:
 				var row2 = UiKit.hbox(6)
-				row2.add_child(UiKit.label("Горячее" if k in ["hot", "drink_hot"] else "Холод", 16))
+				row2.add_child(UiKit.label(Game.loc("Горячее") if k in ["hot", "drink_hot"] else Game.loc("Холод"), 16))
 				row2.add_child(UiKit.bar(o["temp"] / 100.0, Color("ef6a5b") if k in ["hot", "drink_hot"] else Color("7ec3e8"), 110, 14))
 				v.add_child(row2)
 			if o["wet"] > 10.0:
-				v.add_child(UiKit.label("Промокло: %d%%" % int(o["wet"]), 16, Color("3f7fc9")))
+				v.add_child(UiKit.label(Game.loc("Промокло: %d%%") % int(o["wet"]), 16, Color("3f7fc9")))
 		elif o["state"] == "waiting" or o["state"] == "to_restaurant":
 			if o["cook_left"] > 0.5:
-				v.add_child(UiKit.label("Кухня: ещё %d с" % int(o["cook_left"]), 16, Color("5d6670")))
+				v.add_child(UiKit.label(Game.loc("Кухня: ещё %d с") % int(o["cook_left"]), 16, Color("5d6670")))
 			else:
-				v.add_child(UiKit.label("Готово, забирай!", 16, Color("17807b")))
+				v.add_child(UiKit.label(Game.loc("Готово, забирай!"), 16, Color("17807b")))
 		food_box.add_child(pnl)
 
 
@@ -321,4 +321,4 @@ class Minimap:
 		var tri = PackedVector2Array([c + f * 11.0, c - f * 7.0 + r * 7.0, c - f * 7.0 - r * 7.0])
 		draw_colored_polygon(tri, UiKit.TURQ)
 		draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), UiKit.INK, 2.0)
-		draw_string(get_theme_default_font(), Vector2(sz.x * 0.5 - 6, 26), "С", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiKit.INK)
+		draw_string(get_theme_default_font(), Vector2(sz.x * 0.5 - 6, 26), Game.loc("С"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiKit.INK)

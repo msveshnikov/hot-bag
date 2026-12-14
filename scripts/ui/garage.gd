@@ -59,7 +59,7 @@ func _build_top() -> void:
 	var tabs = UiKit.hbox(8)
 	for t in TABS:
 		var id: String = t[0]
-		var b = UiKit.button(t[1], func(): _switch(id), 176, TEAL if tab == id else UiKit.CREAM)
+		var b = UiKit.button(Game.loc(t[1]), func(): _switch(id), 176, TEAL if tab == id else UiKit.CREAM)
 		tabs.add_child(b)
 	tabs.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	tabs.position = Vector2(-370, 20)
@@ -181,10 +181,10 @@ func _tile(id: String) -> Button:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(l)
 		if _look_active(id):
-			v.add_child(_pill("✓ выбрано", false))
+			v.add_child(_pill(Game.loc("✓ выбрано"), false))
 		return b
 	v.add_child(_icon_rect(id, 96))
-	var it: Dictionary = Game.SHOP.get(id, {})
+	var it: Dictionary = Game.ui_shop.get(id, {})
 	# level pips for upgrades, a check for owned things
 	var pips = HBoxContainer.new()
 	pips.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -223,33 +223,33 @@ func _pill(text: String, coin: bool) -> PanelContainer:
 func _owned(id: String) -> String:
 	if tab == "vehicle":
 		if world.current_vehicle() == id:
-			return "сейчас"
-		return "свой" if Game.state["owned"].get(id, false) else ""
-	var it: Dictionary = Game.SHOP[id]
+			return Game.loc("сейчас")
+		return Game.loc("свой") if Game.state["owned"].get(id, false) else ""
+	var it: Dictionary = Game.ui_shop[id]
 	match it["kind"]:
 		"upgrade":
-			return "макс." if Game.upgrade_level(id) >= int(it.get("max", 1)) else ""
+			return Game.loc("макс.") if Game.upgrade_level(id) >= int(it.get("max", 1)) else ""
 		"gear", "helmet":
-			return ("надет" if Game.state.get("helmet", "") == id else "есть") if Game.has_gear(id) else ""
+			return (Game.loc("надет") if Game.state.get("helmet", "") == id else Game.loc("есть")) if Game.has_gear(id) else ""
 	return ""
 
 
 func _price_text(id: String) -> String:
 	var o = _owned(id)
-	return o if o != "" else "%d" % int(Game.SHOP[id]["price"])
+	return o if o != "" else "%d" % int(Game.ui_shop[id]["price"])
 
 
 func _look_text(id: String) -> String:
 	match id:
-		"g_m": return "Парень"
-		"g_f": return "Девушка"
-		"h_short": return "Короткая"
-		"h_ponytail": return "Хвост"
-		"h_curly": return "Кудри"
-		"h_bun": return "Пучок"
-		"cap": return "Кепка: " + ("да" if Game.state["look"].get("cap", true) else "нет")
+		"g_m": return Game.loc("Парень")
+		"g_f": return Game.loc("Девушка")
+		"h_short": return Game.loc("Короткая")
+		"h_ponytail": return Game.loc("Хвост")
+		"h_curly": return Game.loc("Кудри")
+		"h_bun": return Game.loc("Пучок")
+		"cap": return Game.loc("Кепка: ") + (Game.loc("да") if Game.state["look"].get("cap", true) else Game.loc("нет"))
 	if id.begins_with("bag#"):
-		return "Сумка" + (" легенды" if id.substr(3) == Game.BAG_GOLD else "")
+		return Game.loc("Сумка") + (Game.loc(" легенды") if id.substr(3) == Game.BAG_GOLD else "")
 	return ""
 
 
@@ -277,9 +277,9 @@ func _select(id: String) -> void:
 		_apply_look(id)
 		return
 	selected[tab] = id
-	var it: Dictionary = Game.SHOP.get(id, {})
+	var it: Dictionary = Game.ui_shop.get(id, {})
 	if tab == "vehicle" and id == "bicycle":
-		it = {"name": "Велосипед", "desc": "Старый друг: скрипит, зато не разряжается. Едет по лестницам и паркам. Педали — это твои силы."}
+		it = {"name": Game.loc("Велосипед"), "desc": Game.loc("Старый друг: скрипит, зато не разряжается. Едет по лестницам и паркам. Педали — это твои силы.")}
 	info_name.text = it.get("name", id)
 	info_desc.text = it.get("desc", "")
 	for c in extra_box.get_children():
@@ -287,33 +287,33 @@ func _select(id: String) -> void:
 	var o = _owned(id)
 	action_btn.disabled = false
 	if tab == "vehicle":
-		if o == "сейчас":
-			action_btn.text = "Ты на нём"
+		if o == Game.loc("сейчас"):
+			action_btn.text = Game.loc("Ты на нём")
 			action_btn.disabled = true
 		elif Game.can_use(id):
-			action_btn.text = "Взять"
+			action_btn.text = Game.loc("Взять")
 		else:
-			action_btn.text = "Купить — %d" % int(it["price"])
+			action_btn.text = Game.loc("Купить — %d") % int(it["price"])
 			action_btn.disabled = not Game.can_buy(id)
 			if Game.buy_block_reason(id) != "":
 				info_desc.text += "  " + Game.buy_block_reason(id)
 		if id == "scooter" and not Game.state["owned"].get("scooter", false):
-			var rb = UiKit.button("Аренда на день — %d" % Game.SCOOTER_RENT, func(): _rent(), 250, UiKit.SUN)
+			var rb = UiKit.button(Game.loc("Аренда на день — %d") % Game.SCOOTER_RENT, func(): _rent(), 250, UiKit.SUN)
 			rb.disabled = Game.state.get("rented_today", false)
 			extra_box.add_child(rb)
 		if Game.is_electric(id) and Game.can_use(id):
-			info_desc.text += "  Заряд: %d%%." % int(Game.charge_of(id) if world.current_vehicle() != id else world.battery)
+			info_desc.text += Game.loc("  Заряд: %d%%.") % int(Game.charge_of(id) if world.current_vehicle() != id else world.battery)
 		if world.events.flat:
-			extra_box.add_child(UiKit.button("Заклеить прокол — 10", func(): _fix_flat(), 250, UiKit.SUN))
+			extra_box.add_child(UiKit.button(Game.loc("Заклеить прокол — 10"), func(): _fix_flat(), 250, UiKit.SUN))
 	else:
 		var helmet = it.get("kind", "") == "helmet" and Game.has_gear(id)
 		if helmet:
-			action_btn.text = "Снять" if Game.state.get("helmet", "") == id else "Надеть"
+			action_btn.text = Game.loc("Снять") if Game.state.get("helmet", "") == id else Game.loc("Надеть")
 		elif o != "":
-			action_btn.text = "Уже есть" if o != "макс." else "Максимум"
+			action_btn.text = Game.loc("Уже есть") if o != Game.loc("макс.") else Game.loc("Максимум")
 			action_btn.disabled = true
 		else:
-			action_btn.text = "Купить — %d" % int(it["price"])
+			action_btn.text = Game.loc("Купить — %d") % int(it["price"])
 			action_btn.disabled = not Game.can_buy(id)
 			if Game.buy_block_reason(id) != "":
 				info_desc.text += "  " + Game.buy_block_reason(id)
@@ -339,7 +339,7 @@ func _act() -> void:
 			Sfx.play("lock")
 			screens.open_garage("vehicle")
 			return
-	var it: Dictionary = Game.SHOP[id]
+	var it: Dictionary = Game.ui_shop[id]
 	if it.get("kind", "") == "helmet" and Game.has_gear(id):
 		Game.state["helmet"] = "" if Game.state.get("helmet", "") == id else id
 		world.player.apply_look()
@@ -389,14 +389,14 @@ func _apply_look(id: String) -> void:
 	elif id.begins_with("bag#"):
 		if id.substr(3) == Game.BAG_GOLD and Game.rank() < Game.RANKS.size() - 1:
 			Sfx.play("fail")
-			info_name.text = "Золотая термосумка"
-			info_desc.text = "Только для звания «Курьер-легенда». Сейчас ты — «%s»." % Game.rank_title()
+			info_name.text = Game.loc("Золотая термосумка")
+			info_desc.text = Game.loc("Только для звания «Курьер-легенда». Сейчас ты — «%s».") % Game.rank_title()
 			return
 		look["bag"] = id.substr(3)
 		world.player.apply_look()
-	info_name.text = "Внешность курьера"
-	info_desc.text = "Пол, причёска, цвет куртки и термосумки, кепка. Шлемы — во вкладке «Экипировка»."
-	action_btn.text = "Готово"
+	info_name.text = Game.loc("Внешность курьера")
+	info_desc.text = Game.loc("Пол, причёска, цвет куртки и термосумки, кепка. Шлемы — во вкладке «Экипировка».")
+	action_btn.text = Game.loc("Готово")
 	action_btn.disabled = false
 	selected["look"] = "done"
 	for c in extra_box.get_children():
