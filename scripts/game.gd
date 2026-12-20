@@ -46,7 +46,7 @@ var booted = false      # the world was started once in this run (travel / next 
 var flags = {}          # parsed debug flags after "--"
 
 var settings = {
-	"music": 0.0, "sfx": 0.8, "quality": 1, "mouse_sens": 0.22, "invert_y": false, "touch": "auto",
+	"music": 0.5, "sfx": 0.7, "quality": 1, "mouse_sens": 0.22, "invert_y": false, "touch": "auto",
 	"shadows": true, "fullscreen": false, "language": "ru",
 }
 
@@ -374,10 +374,8 @@ func load_settings() -> void:
 		if typeof(d) == TYPE_DICTIONARY:
 			for k in d.keys():
 				settings[k] = d[k]
-	# music is off by default (user request 2026-11-16); mute it once for older saved settings too
-	if not bool(settings.get("music_default_off", false)):
-		settings["music"] = 0.0
-		settings["music_default_off"] = true
+	# defaults for new players: music 50 %, sounds 70 % (user request 2026-12-20; music used to start muted,
+	# and new players never found it). Saved settings keep whatever the player chose.
 
 
 func save_settings() -> void:
