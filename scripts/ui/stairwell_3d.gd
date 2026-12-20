@@ -68,7 +68,7 @@ func _ready() -> void:
 	sv = SubViewport.new()
 	sv.own_world_3d = true
 	# no MSAA on the Compatibility renderer: it leaks memory in the Mali driver (see DayNight.apply_quality)
-	sv.msaa_3d = Viewport.MSAA_DISABLED if RenderingServer.get_current_rendering_method() == "gl_compatibility" else Viewport.MSAA_2X
+	sv.msaa_3d = Viewport.MSAA_DISABLED if OS.get_name() == "Android" or RenderingServer.get_current_rendering_method() == "gl_compatibility" else Viewport.MSAA_2X
 	sv.scaling_3d_scale = get_viewport().scaling_3d_scale
 	add_child(sv)
 	root3 = Node3D.new()

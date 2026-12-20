@@ -149,7 +149,7 @@ func _set_phase(name: String, on: bool) -> void:
 		"no_fade":
 			world.player.set_meta("no_fade", not on)
 		"no_msaa":
-			get_viewport().msaa_3d = Viewport.MSAA_2X if on else Viewport.MSAA_DISABLED
+			get_viewport().msaa_3d = Viewport.MSAA_2X if on and OS.get_name() != "Android" else Viewport.MSAA_DISABLED
 		"no_glow":
 			world.daynight.env.glow_enabled = on
 		"no_adjust":

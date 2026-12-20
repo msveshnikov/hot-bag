@@ -1,11 +1,11 @@
 {
  "speeds_mps": {
-  "walk": 0.993,
-  "run": 2.274,
-  "tired_walk": 0.6,
-  "climb_stairs": 1.632,
-  "sneak": 0.696,
-  "carry": 0.993
+  "walk": 1.076,
+  "run": 2.393,
+  "tired_walk": 0.65,
+  "climb_stairs": 1.796,
+  "sneak": 0.751,
+  "carry": 1.076
  },
  "fps": 24,
  "bike": {

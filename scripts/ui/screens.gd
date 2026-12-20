@@ -781,12 +781,6 @@ func _garage_look(list: VBoxContainer) -> void:
 	r1.add_child(UiKit.button(Game.loc("Парень"), func(): _set_gender(look, "m"); redo.call(), 180, UiKit.TURQ if look["gender"] == "m" else Color("e8dcc4")))
 	r1.add_child(UiKit.button(Game.loc("Девушка"), func(): _set_gender(look, "f"); redo.call(), 180, UiKit.TURQ if look["gender"] == "f" else Color("e8dcc4")))
 	list.add_child(r1)
-	var r2 = UiKit.hbox(8)
-	r2.add_child(UiKit.label(Game.loc("Причёска:"), 22))
-	for h in [["short", Game.loc("Короткая")], ["ponytail", Game.loc("Хвост")], ["curly", Game.loc("Кудри")], ["bun", Game.loc("Пучок")]]:
-		var hid: String = h[0]
-		r2.add_child(UiKit.button(h[1], func(): look["hair"] = hid; redo.call(), 150, UiKit.TURQ if look["hair"] == hid else Color("e8dcc4")))
-	list.add_child(r2)
 	var r3 = UiKit.hbox(8)
 	r3.add_child(UiKit.label(Game.loc("Куртка:"), 22))
 	for c in Game.JACKETS:

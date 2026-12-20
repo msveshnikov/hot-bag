@@ -168,6 +168,7 @@ func apply_look() -> void:
 		elif nm == "ACC_bag":
 			vis = true
 		n.visible = vis
+	Chars.fit_hats(model)
 	held_box = model.find_child("HELD_box", true, false)
 	var phone_n = model.find_child("HELD_phone", true, false)
 	if phone_n:

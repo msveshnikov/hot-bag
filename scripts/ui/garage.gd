@@ -82,7 +82,7 @@ func _items() -> Array:
 	var bags = []
 	for c in Game.BAGS:
 		bags.append("bag" + c)
-	return ["g_m", "g_f", "h_short", "h_ponytail", "h_curly", "h_bun"] + bags + Game.JACKETS + ["cap"]
+	return ["g_m", "g_f"] + bags + Game.JACKETS + ["cap"]
 
 
 func _build_grids() -> void:
@@ -395,7 +395,7 @@ func _apply_look(id: String) -> void:
 		look["bag"] = id.substr(3)
 		world.player.apply_look()
 	info_name.text = Game.loc("Внешность курьера")
-	info_desc.text = Game.loc("Пол, причёска, цвет куртки и термосумки, кепка. Шлемы — во вкладке «Экипировка».")
+	info_desc.text = Game.loc("Пол, цвет куртки и термосумки, кепка. Шлемы — во вкладке «Экипировка».")
 	action_btn.text = Game.loc("Готово")
 	action_btn.disabled = false
 	selected["look"] = "done"
@@ -418,7 +418,7 @@ func _build_preview() -> void:
 	sv.transparent_bg = true
 	sv.own_world_3d = true
 	# no MSAA on the Compatibility renderer: it leaks memory in the Mali driver (see DayNight.apply_quality)
-	sv.msaa_3d = Viewport.MSAA_DISABLED if RenderingServer.get_current_rendering_method() == "gl_compatibility" else Viewport.MSAA_4X
+	sv.msaa_3d = Viewport.MSAA_DISABLED if OS.get_name() == "Android" or RenderingServer.get_current_rendering_method() == "gl_compatibility" else Viewport.MSAA_4X
 	sv.size = Vector2i(720, 560)
 	svc.add_child(sv)
 	var env = WorldEnvironment.new()

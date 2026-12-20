@@ -103,6 +103,7 @@ python make_audio.py                                     # звуки и муз�
 blender -b --factory-startup -P build_architecture.py    # дома, башня, рестораны, база [-- --no-render | --only a,b]
 blender -b --factory-startup -P build_props.py           # пропсы и еда
 blender -b --factory-startup -P build_characters.py      # 12 персонажей + 40 анимаций [-- --only courier_m]
+blender -b --factory-startup -P build_tripo_chars.py     # поверх них: тела из Tripo AI (blender/tripo_src/*.glb), см. tripo_characters.md
 blender -b --factory-startup -P build_vehicles.py        # велосипед, самокат, машины, трамвай
 python make_textures2.py                                 # текстуры прогона 2 (панели, плитка, стекло)
 blender -b --factory-startup -P build_architecture2.py   # башни, фуд-корт, панельки, киоски, ресторан мечты

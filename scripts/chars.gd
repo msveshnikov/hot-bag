@@ -36,6 +36,7 @@ static func make(model: String, anim = "idle", keep_acc: Array = []) -> Node3D:
 		c.visible = String(c.name) in keep_acc
 	for c in n.find_children("HELD_*", "", true, false):
 		c.visible = false
+	fit_hats(n)
 	var ap: AnimationPlayer = n.find_child("AnimationPlayer", true, false)
 	setup_anims(ap)
 	blob(n, 0.42)
@@ -67,6 +68,7 @@ static func courier() -> Node3D:
 		a.visible = vis
 	for h in m.find_children("HELD_*", "", true, false):
 		h.visible = false
+	fit_hats(m)
 	set_jacket(m, Color(look["jacket"]))
 	set_bag(m, Color(look.get("bag", Game.BAGS[0])))
 	var ap: AnimationPlayer = m.find_child("AnimationPlayer", true, false)
@@ -132,6 +134,9 @@ static func set_bag(n: Node, col: Color) -> void:
 				m.set_surface_override_material(s, d)
 
 
+static var _jacket_shader: Shader
+
+
 static func set_jacket(n: Node, col: Color) -> void:
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = mi
@@ -143,3 +148,33 @@ static func set_jacket(n: Node, col: Color) -> void:
 				var d: StandardMaterial3D = mat.duplicate()
 				d.albedo_color = col
 				m.set_surface_override_material(s, d)
+			elif mat is BaseMaterial3D and String(mat.resource_name).begins_with("chr_courier"):
+				# Tripo courier: one texture for the whole body, the jacket is recoloured by a mask
+				var cur = m.get_surface_override_material(s)
+				if cur is ShaderMaterial:
+					cur.set_shader_parameter("tint", col)
+					continue
+				var mask_path = "res://assets/characters/%s_mask.png" % String(mat.resource_name)
+				if not ResourceLoader.exists(mask_path):
+					continue
+				if _jacket_shader == null:
+					_jacket_shader = load("res://assets/characters/jacket.gdshader")
+				var sm = ShaderMaterial.new()
+				sm.shader = _jacket_shader
+				sm.set_shader_parameter("albedo_tex", mat.albedo_texture)
+				sm.set_shader_parameter("mask_tex", load(mask_path))
+				sm.set_shader_parameter("tint", col)
+				m.set_surface_override_material(s, sm)
+
+
+## Tripo couriers: shape keys "fit_ACC_<hat>" tuck the modelled hair under the cap/helmet that is shown.
+static func fit_hats(n: Node) -> void:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		if m.mesh == null or not (m.mesh is ArrayMesh):
+			continue
+		for i in m.mesh.get_blend_shape_count():
+			var bn = String(m.mesh.get_blend_shape_name(i))
+			if bn.begins_with("fit_"):
+				var acc: Node3D = n.find_child(bn.substr(4), true, false)
+				m.set_blend_shape_value(i, 1.0 if acc != null and acc.visible else 0.0)
