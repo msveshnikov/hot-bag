@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GODOT = r"C:\Users\msves\OneDrive\Рабочий стол\Godot_v4.7.2-stable_win64.exe"
+GODOT = r"C:\My-progs\Godot\Godot_v4.7.2-stable_win64.exe"
 RAW = os.path.join(ROOT, "renders", "trailer", "raw")
 OUT = os.path.join(ROOT, "renders", "trailer")
 MUSIC = os.path.join(ROOT, "assets", "audio", "music", "music_menu.mp3")

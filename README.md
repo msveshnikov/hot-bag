@@ -47,7 +47,7 @@ Take orders in the «Хоп!» app, ride a squeaky bicycle (later an e-scooter, 
 ## Инструменты
 
 - Blender 5.2: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`
-- Godot 4.7.2: `C:\Users\msves\OneDrive\Рабочий стол\Godot_v4.7.2-stable_win64.exe`
+- Godot 4.7.2: `C:\My-progs\Godot\Godot_v4.7.2-stable_win64.exe`
 
 ## Структура
 
@@ -95,7 +95,7 @@ OK выполняет действие рядом с объектом или о�
 ## Rebuild
 
 `blender` = `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`, запускать из `blender/scripts`;
-`godot` = `C:\Users\msves\OneDrive\Рабочий стол\Godot_v4.7.2-stable_win64.exe`.
+`godot` = `C:\My-progs\Godot\Godot_v4.7.2-stable_win64.exe`.
 
 ```
 python make_textures.py                                  # текстуры (numpy) -> assets/textures

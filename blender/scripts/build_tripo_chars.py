@@ -459,6 +459,188 @@ def hat_shape_keys(body, hats, nh_min, nh_max):
         print("fit", hat.name, "moved", moved)
 
 
+def strap_verts(bag):
+    """Indices of the vertices that belong to the bag's strap faces (material bag_strap)."""
+    si = [i for i, m in enumerate(bag.data.materials) if m and m.name.startswith("bag_strap")]
+    return set(v for p in bag.data.polygons if p.material_index in si for v in p.vertices)
+
+
+def fit_straps(bag, body, rig):
+    """Replace the bag's straps with flat bands lying on this body's jacket: out of the box, over the shoulder, down the
+    chest, under the arm and back into the box, plus a chest strap. Their bone weights are copied from the jacket
+    under them, so they stay on the shoulders in every pose (the box itself follows the chest bone)."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    drop = strap_verts(bag)
+    bm = bmesh.new()
+    bm.from_mesh(bag.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in drop], context="VERTS")
+    bm.to_mesh(bag.data)
+    bm.free()
+    mi = next(i for i, m in enumerate(bag.data.materials) if m and m.name.startswith("bag_strap"))
+    bx0, bx1 = bbox([v.co for v in bag.data.vertices])
+    # torso surface: no head, no pure sleeve faces except on the shoulders
+    names = [vg.name for vg in body.vertex_groups]
+    me = body.data
+    vw = [dict((names[g.group], g.weight) for g in v.groups) for v in me.vertices]
+    dom = [max(w, key=w.get) if w else "hips" for w in vw]
+    sh = rig.data.bones["upper_arm_L"].head_local
+    torso = {"hips", "spine", "chest", "clavicle_L", "clavicle_R", "thigh_L", "thigh_R"}  # thighs: the jacket hem
+    faces = [tuple(p.vertices) for p in me.polygons
+             if not any(dom[i] in ("head", "neck") for i in p.vertices)
+             and (any(dom[i] in torso for i in p.vertices)
+                  or all(abs(me.vertices[i].co.x) < sh.x and me.vertices[i].co.z > sh.z - 0.08 for i in p.vertices))]
+    cos = [v.co.copy() for v in me.vertices]
+    bvh = BVHTree.FromPolygons(cos, faces)
+
+    def outer(o, d):  # the outermost surface point along the ray
+        d = d.normalized()
+        hit = bvh.ray_cast(o + d * 0.8, -d, 0.8)
+        return hit[0]
+
+    def skin(o, d):  # from inside: the first surface the ray leaves through (sleeves sunk into the side are skipped)
+        d = d.normalized()
+        o = o.copy()
+        for _ in range(8):
+            h, n, fi, dist = bvh.ray_cast(o, d, 0.6)
+            if h is None or n.dot(d) > 0.1:
+                return h
+            o = h + d * 1e-4
+        return None
+
+    X = max(0.62 * sh.x, 0.112)  # clear of the collar
+    zc = sh.z - 0.10
+    front = outer(Vector((X, 0, zc)), Vector((0, -1, 0)))
+    back = outer(Vector((X, 0, zc)), Vector((0, 1, 0)))
+    yc = (front.y + back.y) / 2
+    z_low = bx0[2] + 0.13
+    print("straps", bag.name, "shoulder", tuple(sh), "X", X, "box", bx0, bx1, "front", front.y, "back", back.y)
+
+    def smooth(pts, n):
+        for _ in range(n):
+            pts = [pts[0]] + [(pts[i - 1] + pts[i] * 2 + pts[i + 1]) / 4 for i in range(1, len(pts) - 1)] + [pts[-1]]
+        return pts
+
+    def resample(pts, step):
+        out, acc = [pts[0].copy()], 0.0
+        for a, b in zip(pts, pts[1:]):
+            seg = (b - a).length
+            t = step - acc
+            while t <= seg:
+                out.append(a.lerp(b, t / seg))
+                t += step
+            acc = (acc + seg) % step
+        if (out[-1] - pts[-1]).length > step * 0.3:
+            out.append(pts[-1].copy())
+        return out
+
+    def weights_at(p):
+        q, n, fi, _ = bvh.find_nearest(p)
+        vs = faces[fi]
+        ws = poly_3d_calc([cos[i] for i in vs], q)
+        acc = {}
+        for i, k in zip(vs, ws):
+            for b, w in vw[i].items():
+                acc[b] = acc.get(b, 0.0) + w * k
+        return acc
+
+    def band(path, half_w, thick, lift):
+        """path: points near the surface; both ends may leave it (into the box). Returns verts, faces, weights."""
+        path = resample(smooth(path, 2), 0.025)
+        nn, pp = [], []
+        for p in path:
+            q, n, fi, d = bvh.find_nearest(p)
+            on = d < 0.03 and p.y < bx0[1] + 0.005
+            pp.append(q + n * lift if on else p.copy())
+            nn.append(n.copy())
+        for _ in range(8):
+            nn = [nn[0]] + [(nn[i - 1] + nn[i] * 2 + nn[i + 1]).normalized() for i in range(1, len(nn) - 1)] + [nn[-1]]
+        pp = smooth(pp, 2)
+        for i, p in enumerate(pp):  # smoothing must not sink the band into the jacket
+            q, n, fi, d = bvh.find_nearest(p)
+            depth = (p - q).dot(n)
+            if d < 0.03 and depth < lift and p.y < bx0[1]:
+                pp[i] = p + n * (lift - depth)
+        V, F, W = [], [], []
+        for i, p in enumerate(pp):
+            t = (pp[min(i + 1, len(pp) - 1)] - pp[max(i - 1, 0)]).normalized()
+            n = (nn[i] - t * nn[i].dot(t)).normalized()
+            s = t.cross(n)
+            w = weights_at(p)
+            k = max(0.0, min(1.0, (p.y - (bx0[1] - 0.03)) / 0.03))  # rigid with the box where it enters it
+            w = dict((b, x * (1 - k)) for b, x in w.items())
+            w["chest"] = w.get("chest", 0.0) + k
+            for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                V.append(p + s * (a * half_w) + n * (b * thick))
+                W.append(w)
+        for i in range(len(pp) - 1):
+            a, b = i * 4, i * 4 + 4
+            for j in range(4):
+                F.append((a + j, a + (j + 1) % 4, b + (j + 1) % 4, b + j))
+        e = len(V) - 4
+        F += [(3, 2, 1, 0), (e, e + 1, e + 2, e + 3)]
+        return V, F, W
+
+    parts = []
+    for sx in (1, -1):
+        # over the shoulder: fan of rays in the slice x = X
+        pts = [Vector((sx * X, bx0[1] + 0.05, sh.z - 0.05))]
+        for k in range(0, 15):
+            a = math.radians(35 + k * 10)
+            h = outer(Vector((sx * X, yc, zc)), Vector((0, math.cos(a), math.sin(a))))
+            if h is not None and h.y < bx0[1]:
+                pts.append(h)
+        z_top = pts[-1].z
+        # down the chest and round the side, under the arm
+        n = 14
+        for k in range(1, n + 1):
+            t = k / n
+            z = z_top + (z_low - z_top) * min(1.0, t * 1.25)
+            f = max(0.0, (t - 0.35) / 0.65)
+            az = math.radians(-90 + 150 * f)  # -90 = forward, 0 = side, 60 = towards the box
+            o = Vector((sx * X * (1 - f), yc, z))
+            h = skin(o, Vector((sx * math.cos(az), math.sin(az), 0)))
+            if h is None:
+                print("straps: no jacket at", sx, round(z, 3), round(math.degrees(az)))
+            elif h.y < bx0[1]:
+                pts.append(h)
+        pts.append(Vector((sx * min(abs(pts[-1].x), bx1[0] - 0.05), bx0[1] + 0.05, z_low)))
+        parts.append(band(pts, 0.024, 0.007, 0.008))
+    zs = zc - 0.03
+    cp = [outer(Vector((X * (1 - k / 5), yc, zs)), Vector((0, -1, 0))) for k in range(0, 11)]
+    parts.append(band([p for p in cp if p is not None], 0.012, 0.005, 0.006))
+    # append to the bag mesh
+    m0 = bag.data
+    base = len(m0.vertices)
+    bm = bmesh.new()
+    bm.from_mesh(m0)
+    dl = bm.verts.layers.deform.verify()
+    for b in ORDER:
+        if b != "root" and b not in bag.vertex_groups:
+            bag.vertex_groups.new(name=b)
+    gi = dict((vg.name, vg.index) for vg in bag.vertex_groups)
+    for v, f, w in parts:
+        bv = []
+        for p, ww in zip(v, w):
+            x = bm.verts.new(p)
+            top = sorted(ww.items(), key=lambda kv: -kv[1])[:4]
+            s = sum(k for _, k in top) or 1.0
+            for b, k in top:
+                if k > 1e-4:
+                    x[dl][gi[b]] = k / s
+            bv.append(x)
+        for q in f:
+            face = bm.faces.new([bv[i] for i in q])
+            face.material_index = mi
+            face.smooth = False
+        bmesh.ops.recalc_face_normals(bm, faces=[fc for fc in bm.faces if fc.verts[0] in set(bv)])
+    bm.to_mesh(m0)
+    bm.free()
+    print("straps verts", len(m0.vertices) - base)
+
+
 def courier_gear(name, coll, rig, body):
     """Rebuild the old courier's cap, helmets, bag and held items and fit them to the new body."""
     spec = dict(BC.ROSTER[name])
@@ -509,12 +691,14 @@ def courier_gear(name, coll, rig, body):
             new = [Vector((nc[0] + s_head * (p.x - oc[0]), nc[1] + s_head * (p.y - oc[1]),
                            hat_bottom + s_head * (p.z - zb))) for p in co]
         elif g.name == "ACC_bag":
+            # the box only: the old straps were shaped for the old body, new ones are laid on the jacket below
             dz = new_clav - old_clav
-            zlo = min(p.z for p in co) + dz
-            zhi = max(p.z for p in co) + dz
-            back_new = max([p[1] for p in nb if zlo <= p[2] <= zhi] or [0.15])
-            front_bag = min(p.y for p in co)
-            dy = back_new - front_bag + 0.01
+            strap_v = strap_verts(g)
+            boxv = [p for i, p in enumerate(co) if i not in strap_v]
+            zlo = min(p.z for p in boxv) + dz
+            zhi = max(p.z for p in boxv) + dz
+            back_new = max([p[1] for p in nb if zlo <= p[2] <= zhi and abs(p[0]) < 0.2] or [0.15])
+            dy = back_new - min(p.y for p in boxv) - 0.02  # pressed 2 cm into the soft jacket
             new = [Vector((p.x, p.y + dy, p.z + dz)) for p in co]
         else:
             Mo = obd[bone].matrix_local
@@ -525,6 +709,8 @@ def courier_gear(name, coll, rig, body):
         for v, p in zip(me.vertices, new):
             v.co = p
         g.modifiers.clear()
+        if g.name == "ACC_bag":
+            fit_straps(g, body, rig)
         bind(g, rig)
         out.append(g)
     hat_shape_keys(body, [g for g in out if g.name in HATS], nh_min, nh_max)
