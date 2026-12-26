@@ -135,6 +135,7 @@ godot --headless --path . --export-debug "Android" build/android/HotBag.apk
 scp build/web/* build/android/HotBag.apk ubuntu@severance.lol:/var/www/maxims/hotbag/
 # GitHub-релиз: HotBag.exe ОБЯЗАТЕЛЬНО отдельным файлом (кроме zip-ов) — кнопка «Windows .exe»
 # на maxims.top ведёт на releases/latest/download/HotBag.exe и без него даёт 404
+# перед сборкой: номер версии в scripts/game.gd (VERSION, виден в меню) и export_presets.cfg (version/name, version/code ×2)
 gh release create vX.Y.Z build/windows/HotBag.exe build/android/HotBag.apk --title "..." --notes "..."
 gh release upload vX.Y.Z build/windows/HotBag.exe --clobber   # если релиз уже создан без exe
 ```

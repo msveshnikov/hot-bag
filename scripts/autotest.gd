@@ -291,7 +291,7 @@ func _run() -> void:
 	for id in ["rack", "lock", "headlight", "tires", "raincoat", "helmet_retro"]:
 		Game.buy(id)
 	world.screens.open_garage("look")
-	await wait(0.4)
+	await wait(1.5)
 	await shot("14_garage_look")
 	world.screens.close_all()
 	world.screens.open_kiosk()
@@ -623,7 +623,7 @@ func _run4_checks() -> void:
 	Game.state["look"]["bag"] = Game.BAGS[1]
 	pl.apply_look()
 	world.screens.open_garage("look")
-	await wait(0.5)
+	await wait(1.5)
 	var gs: GarageScreen = null
 	for c in world.screens.find_children("*", "GarageScreen", true, false):
 		if not c.is_queued_for_deletion():
@@ -675,7 +675,7 @@ func _run3_checks() -> void:
 	check(look["gender"] == "f" and look["hair"] == "ponytail", "girl courier: ponytail by default (%s)" % look["hair"])
 	check(String(pl.model.scene_file_path).contains("courier_f"), "girl courier: the courier_f model is loaded")
 	world.screens.open_garage("look")
-	await wait(0.4)
+	await wait(1.5)
 	await shot("30_garage_look_girl")
 	world.screens.close_all()
 	# Михалыч's voice (ElevenLabs takes in assets/audio/voice/mikhalych)

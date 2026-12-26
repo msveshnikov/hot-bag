@@ -3,7 +3,7 @@ extends Node
 
 const L10n = preload("res://scripts/l10n.gd")
 
-const VERSION = "0.4.9"
+const VERSION = "0.5.1"
 const SAVE_PATH = "user://save.json"
 const SETTINGS_PATH = "user://settings.json"
 const DISTRICTS = {
