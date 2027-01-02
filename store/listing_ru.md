@@ -2,8 +2,8 @@
 
 Пакет: `com.maxsoft.hotbag` · игра · бесплатно · Play Console app id 4975206893047455522.
 Графика: `python tools/play_store.py` → `renders/play/` (иконка 512, баннер 1024×500, 8 скриншотов 1920×1080).
-Сборка: пресет «Android Play» (Gradle, AAB) → `build/play/HotBag.aab`; ключ загрузки — `~/.android/hotbag-upload.jks`
-(пароль в `~/.android/hotbag-upload.txt`, не в git; потеряете — сброс ключа через поддержку Play).
+Сборка: пресет «Android Play» (Gradle, AAB) → `build/play/HotBag.aab`; ключ загрузки — `C:/My-progs/Android/keys/hotbag-upload.jks`
+(пароль в `C:/My-progs/Android/keys/hotbag-upload.txt`, не в git; потеряете — сброс ключа через поддержку Play).
 Политика конфиденциальности: `store/privacy.html` → https://maxims.top/hotbag/privacy.html
 
 ## Название (≤30)
